@@ -2,7 +2,7 @@
 
 | Required | Type | Problem in notes | Status |
 |---|---|---|---|
-| ✅ yes | analytical + simulation | [p. 47](../../Coursenotes/monte_carlo_2025.pdf#page=47) | ⬜ todo |
+| ✅ yes | analytical + simulation | [p. 47](../../Coursenotes/monte_carlo_2025.pdf#page=47) | ✅ done (in report) |
 
 ## Question
 
@@ -14,9 +14,9 @@ with rates $\lambda$ (annihilation) and $\mu$ (birth).
 
 **Sub-questions**
 
-- [ ] (a) Write down and solve the deterministic differential equation for the average number of particles.
-- [ ] (b) Simulate with the Gillespie algorithm starting from $N = 10\,000$ and $N = 100$ particles, with $\lambda = 1$, $\mu = 0.2$. Compare with the deterministic solution.
-- [ ] (c) Starting from $N = 100$, $\lambda = 1$, $\mu = 0.2$: histogram of extinction times (time until all particles are gone), from many repeated simulations.
+- [x] (a) Write down and solve the deterministic differential equation for the average number of particles.
+- [x] (b) Simulate with the Gillespie algorithm starting from $N = 10\,000$ and $N = 100$ particles, with $\lambda = 1$, $\mu = 0.2$. Compare with the deterministic solution.
+- [x] (c) Starting from $N = 100$, $\lambda = 1$, $\mu = 0.2$: histogram of extinction times (time until all particles are gone), from many repeated simulations.
 
 ## Relevant topics
 
@@ -55,9 +55,19 @@ Python's built-in `code` module, which IPython/Jupyter need. Thanks to
 
 ## Possible exam questions
 
-- Derive the Gillespie algorithm: why is the waiting time exponential?
-- Why does the deterministic equation never predict extinction?
+- *Derive the Gillespie algorithm: why is the waiting time exponential?* The probability of no reaction in $[t, t+\tau+d\tau]$ obeys
+  $P_0(\tau + d\tau) = P_0(\tau)(1 - a_0d\tau)$, so $P_0(\tau) = e^{-a_0\tau}$; the next reaction is $j$ with probability $a_j/a_0$
+  (memoryless Poisson process). Draw $\tau = -\ln(1-u_1)/a_0$ and $j$ with $u_2$.
+- *Why does the deterministic equation never predict extinction?* It describes the mean $\langle N\rangle = N_0e^{-(\lambda-\mu)t} > 0$ for all $t$,
+  an average over runs that are each 0 or a positive integer; $N = 0$ is absorbing in every single run, but the mean only decays exponentially.
 
 ## Results & notes
 
-_To be filled in._
+$\lambda = 1$, $\mu = 0.2$, Gillespie (numba), `SEED = 1`.
+
+- (a) $d\langle N\rangle/dt = -(\lambda-\mu)\langle N\rangle$ (exact: rates linear in $N$), $\langle N\rangle = N_0e^{-0.8t}$;
+  $\sigma^2 = N_0\frac{\lambda+\mu}{\lambda-\mu}e^{-(\lambda-\mu)t}(1 - e^{-(\lambda-\mu)t})$.
+- (b) 2000 runs: $t = 3$: $N_0 = 10^4$: $907.1 \pm 0.8$ (exact 907.2), std 34.2 (exact 35.2); $N_0 = 100$: $9.00 \pm 0.08$ (9.07), std 3.47 (3.52).
+  Relative fluctuation at $t = 3$: 4 % ($N_0 = 10^4$) vs. 39 % ($N_0 = 100$). ~$1.5\times10^4$ events per run from $10^4$.
+- (c) $10^5$ runs from $N_0 = 100$: $\langle T\rangle = 6.2091 \pm 0.0051$ (exact 6.2084 from $P(T \le t) = p_0(t)^{N_0}$), $\sigma_T = 1.598$ (exact 1.596),
+  median 5.94; deterministic estimate $\ln N_0/(\lambda-\mu) = 5.76$. Histogram on the exact density ([`birth_annihilation`](figures/birth_annihilation.png)).

@@ -38,6 +38,14 @@
 \patchcmd{\l@subsection}{2.3em}{3.2em}{}{}
 \makeatother
 
+% ---------- float placement ----------
+% Allow more float area on text pages, and only make a separate float page when it is
+% at least 75 % full (avoids half-empty pages with one figure).
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+
 % ---------- figures ----------
 % Plots from the exercise scripts live in ../Exercises/<exercise>/figures/.
 % img/ is listed too, because kultem.sty loads its logos from img/.

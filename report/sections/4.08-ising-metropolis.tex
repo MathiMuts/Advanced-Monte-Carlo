@@ -3,7 +3,114 @@
 % Figures:            \includegraphics{4.08-ising-metropolis/figures/<name>}
 \exercise{8}{Metropolis algorithm for the Ising model}
 
-% Suggested structure:
-%   short problem description and method
-%   \subsection per sub-question (analysis, simulation details, figure, discussion)
-%   \kulbox[5pt]{...} with the main result, if any
+Single-spin-flip Metropolis on the periodic $N\times N$ Ising lattice ($J = 1$): pick a random spin,
+compute $\Delta E = 2s_ih_i$ from the sum $h_i$ of its four neighbours, and flip it if $\Delta E \le 0$ or
+if $u < e^{-\Delta E/T}$ \cite{Carlon2025}. Only $\Delta E \in \{-8,-4,0,4,8\}$ occur, so only two
+exponentials, $e^{-4/T}$ and $e^{-8/T}$, are needed; they are computed once per run. Time is measured in
+sweeps of $N^2$ attempts, and $m$, $E$ are recorded after every sweep. The sweep is compiled with numba
+(11--16\,ns per attempted flip). On a finite lattice $m$ changes sign from time to time, so we use
+$|m| = |\sum_is_i|/N^2$. All runs use seed~1 and discard $10^4$ sweeps before measuring.
+
+\subsection{Magnetization at $T = 2$}
+
+Figure~\ref{fig:4.8-me} (left) shows $|m|$ for 40 runs from random configurations on the $50\times50$
+lattice. A run of $2\times10^5$ sweeps gives
+\begin{equation}
+  \avg{|m|} = 0.91160 \pm 0.00022 \quad\text{against}\quad m(T) = \big[1-\sinh^{-4}(2/T)\big]^{1/8} = 0.91132 ,
+\end{equation}
+1.3 error bars apart. The error comes from blocking with blocks of $10^4$ sweeps: it is $5.6$ times the
+naive error, so $2\tau_{\text{int}} \approx 31$ sweeps. Finite-size corrections are negligible here, because
+the correlation length at $T = 2$ is a few lattice spacings. The equilibrium fluctuations of $|m|$ are
+$0.017$.
+
+\subsection{Equilibration time}
+
+Starting from $m \approx 0$, domains of both signs form and grow until one fills the lattice. We define
+$\taueq$ per run as the first sweep at which $|m|$ exceeds $\avg{|m|} - \sigma_{|m|} = 0.894$. Over the 40
+runs the median is 672 sweeps, with 10\,\% of the runs below 245 and 10\,\% above 2260. The slowest run
+needs 4577 sweeps: it stays near $|m| \approx 0.2$ for thousands of sweeps, the signature of a stripe state
+with two straight domain walls around the periodic lattice, which can only disappear by a slow random walk
+of the walls. The $10^4$
+discarded sweeps are above all 40 values.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{4.08-ising-metropolis/figures/magnetization_energy}
+  \caption{Metropolis at $T = 2$, seed 1. Left: $|m|$ against sweeps for 40 runs on $50\times50$ from random
+    configurations (grey), with three runs highlighted ($\taueq = 246$, 678 and 4577 sweeps) and the exact
+    $m(T)$. Right: energy histograms from $2\times10^5$ sweeps after $10^4$ discarded ones, for $N = 50$ and
+    $N = 16$, and the reweighted histogram of problem~4.7 ($N = 16$, $10^6$ uniform samples). Dashed: exact
+    $\avg e$ from Kaufman's $Z$.}
+  \label{fig:4.8-me}
+\end{figure}
+
+\subsection{Energy histogram at $T = 2$}
+
+The Metropolis energies per bond are $\avg e = -0.87301 \pm 0.00015$ for $N = 50$ and $-0.87283 \pm 0.00033$
+for $N = 16$, against the exact finite-lattice values $-0.87278$ and $-0.87277$ \cite{Kaufman1949}
+(1.5 and 0.2 error bars). The histogram for $N = 16$ is about three times wider than for $N = 50$
+($\sigma_e = 0.053$ and $0.017$, roughly $\propto 1/N$). The reweighted histogram of problem~4.7 sits at
+$e = -0.19$, completely separated from both (figure~\ref{fig:4.8-me}, right). Metropolis samples the
+important configurations directly, while reweighting uniform samples can only redistribute weight over
+energies that were sampled.
+
+\subsection{Autocorrelation function at $T = 2.2$}
+
+A run of $10^6$ sweeps at $T = 2.2$, $N = 50$, gives $\avg{|m|} = 0.7867 \pm 0.0010$ (the infinite lattice
+has 0.7848). The autocorrelation function $\chi(t)/\chi(0)$ of Eq.~(100) of the notes is computed from the
+whole run with an FFT (figure~\ref{fig:4.8-chi}, left). It drops quickly during the first sweeps (faster
+eigenmodes of the transition matrix, Eq.~(38) of the notes) and then decays exponentially.
+
+\subsection{Correlation time}
+
+We fit $\ln\chi(t)$ with a straight line where $0.5 > \chi > 0.05$, which skips the fast initial decay and
+the noisy tail. The same fit in 10 separate parts of the run gives the error.
+
+\kulbox[5pt]{At $T = 2.2$, $N = 50$: $\tau = 154 \pm 25$ sweeps for $|m|$, against about 12 sweeps at $T = 2$.
+The integrated time is $\tau_{\text{int}} = \frac12 + \sum_{t\ge1}\chi(t) = 105$ sweeps, so a run of $10^6$
+sweeps holds about $5000$ independent values of $|m|$.}
+
+$\tau_{\text{int}}$ is smaller than the exponential $\tau$ because the fast initial drop of $\chi$ also enters
+the sum. It is $\tau_{\text{int}}$ that sets the error bar: $\sigma_{\avg m} = \sqrt{2\tau_{\text{int}}/n}\,\sigma_m$
+for $n$ correlated measurements.
+
+\subsection{Critical slowing down}
+
+At $\Tc = 2/\ln(1+\sqrt2) = 2.269$ we measure $\tau$ in the same way for $N = 5$, 10, 25, and also 50 and 100
+($10^6$ sweeps each); at $T = 2$ the runs start ordered, to avoid stripe states, and have $2\times10^5$ sweeps.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Exponential correlation time of $|m|$ (sweeps) at $\Tc$ and at $T = 2$. Seed 1.}
+  \label{tab:4.8-tau}
+  \begin{tabular}{lccccc}
+    \toprule
+    $N$ & 5 & 10 & 25 & 50 & 100 \\
+    \midrule
+    $\tau(\Tc)$ & $4.2 \pm 0.1$ & $16.4 \pm 0.8$ & $119 \pm 13$ & $490 \pm 80$ & $2900 \pm 900$ \\
+    $\tau(T = 2)$ & $3.6 \pm 0.2$ & $8.9 \pm 1.4$ & $14 \pm 2$ & $11.7 \pm 1.3$ & $15 \pm 6$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+At $T = 2$ the correlation time saturates at about 12 sweeps, because the correlation length is finite.
+At $\Tc$ the correlation length is limited only by the lattice, $\xi \sim N$, and $\tau \sim \xi^z \sim N^z$
+grows without bound (table~\ref{tab:4.8-tau}): it is 190 times larger than at $T = 2$ for $N = 100$. A
+weighted fit $\tau = AN^z$ gives
+\begin{equation}
+  z = 2.06 \pm 0.04 \quad (\text{all sizes}), \qquad z = 2.20 \pm 0.20 \quad (N \ge 25),
+\end{equation}
+compatible with the literature value $z = 2.17$ for local Metropolis dynamics \cite{Nightingale1996}. The
+small lattices pull the fit down (corrections to scaling), and the error on $\tau(N = 100)$ is large
+because $10^6$ sweeps contain only about 350 correlation times. Cluster algorithms such as Wolff reduce
+$z$ to about 0.25 \cite{Carlon2025}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{4.08-ising-metropolis/figures/autocorrelation}
+  \caption{Left: $\chi(t)/\chi(0)$ of $|m|$ at $T = 2.2$, $N = 50$ and at $\Tc$ for $N = 10$ and 50, with
+    the exponential fits (dashed). Right: correlation time against $N$ at $\Tc$ and at $T = 2$, with the
+    fit $\tau = AN^z$ over all sizes. $10^6$ sweeps per run ($2\times10^5$ at $T = 2$) after $10^4$
+    discarded sweeps, seed 1.}
+  \label{fig:4.8-chi}
+\end{figure}

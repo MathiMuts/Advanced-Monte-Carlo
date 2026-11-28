@@ -1,9 +1,62 @@
 % Problem 4.14: Birth-annihilation process
 % Notes and checklist: ../Exercises/4.14-birth-annihilation/README.md
 % Figures:            \includegraphics{4.14-birth-annihilation/figures/<name>}
-\exercise{14}{Birth-annihilation process}
+\exercise{14}{Birth--annihilation process}
 
-% Suggested structure:
-%   short problem description and method
-%   \subsection per sub-question (analysis, simulation details, figure, discussion)
-%   \kulbox[5pt]{...} with the main result, if any
+One species evolves through $A \xrightarrow{\lambda} \emptyset$ and $A \xrightarrow{\mu} AA$, with
+$\lambda = 1$ and $\mu = 0.2$. The Gillespie algorithm \cite{Gillespie1977,Carlon2025} is exact for the
+master equation: with $N$ particles the total rate is $a_0 = (\lambda+\mu)N$, the waiting time is drawn
+from $a_0e^{-a_0\tau}$ as $\tau = -\ln(1-u_1)/a_0$, and the event is an annihilation with probability
+$\lambda/(\lambda+\mu)$. All runs use seed~1.
+
+\subsection{Deterministic equation}
+
+The master equation is $\dot P_N = \lambda(N+1)P_{N+1} + \mu(N-1)P_{N-1} - (\lambda+\mu)NP_N$. Multiplying by
+$N$ and summing over $N$ gives
+\begin{equation}
+  \frac{d\avg N}{dt} = -(\lambda-\mu)\avg N
+  \quad\Longrightarrow\quad
+  \avg{N(t)} = N_0\,e^{-(\lambda-\mu)t} .
+\end{equation}
+The rates are linear in $N$, so this equation is closed and exact; no factorisation of higher moments is
+needed. The same steps for $\avg{N^2}$ give the variance
+$\sigma^2(t) = N_0\frac{\lambda+\mu}{\lambda-\mu}e^{-(\lambda-\mu)t}\big(1-e^{-(\lambda-\mu)t}\big)$.
+The deterministic solution decays forever and never reaches $N = 0$, while every stochastic run ends in
+the absorbing state $N = 0$.
+
+\subsection{Gillespie simulation}
+
+Figure~\ref{fig:4.14} (left) shows five runs from $N_0 = 10^4$ and from $N_0 = 100$, and the mean and
+standard deviation of 2000 runs. At $t = 3$ the mean is $907.1 \pm 0.8$ (exact 907.2) for $N_0 = 10^4$ and
+$9.00 \pm 0.08$ (exact 9.07) for $N_0 = 100$, and the measured spread agrees with $\sigma(t)$ (34.2
+against 35.2 and 3.47 against 3.52, with a relative error of 1.6\,\% on a standard deviation from 2000
+runs). The relative fluctuation $\sigma/\avg N \propto 1/\sqrt{\avg N}$ is 4\,\% for $N_0 = 10^4$ at
+$t = 3$ but 39\,\% for $N_0 = 100$, which is why the small system looks so much more irregular. A run from
+$10^4$ takes about $1.5\times10^4$ events.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{4.14-birth-annihilation/figures/birth_annihilation}
+  \caption{Birth--annihilation with $\lambda = 1$, $\mu = 0.2$, Gillespie, seed 1. Left: five runs from
+    $N_0 = 10^4$ and from $N_0 = 100$ (thin), mean $\pm$ standard deviation of 2000 runs (markers) and
+    $N_0e^{-(\lambda-\mu)t}$ (black). Right: histogram of the extinction times of $10^5$ runs from
+    $N_0 = 100$ (60 bins, Poisson error bars), with the exact density $\frac{d}{dt}p_0(t)^{N_0}$.}
+  \label{fig:4.14}
+\end{figure}
+
+\subsection{Extinction times}
+
+The $N_0$ initial particles and their offspring evolve independently, so the system is extinct at time $t$
+with probability $p_0(t)^{N_0}$, where
+$p_0(t) = \lambda\big(1-e^{-(\lambda-\mu)t}\big)/\big(\lambda-\mu e^{-(\lambda-\mu)t}\big)$
+is the extinction probability of a single lineage (generating-function solution). Its derivative is the
+exact density of the extinction time.
+
+\kulbox[5pt]{From $N_0 = 100$, $10^5$ runs give $\avg{T} = 6.2091 \pm 0.0051$ and $\sigma_T = 1.598$, against the
+exact $6.2084$ and $1.596$. The deterministic estimate $\ln N_0/(\lambda-\mu) = 5.76$, the time at which
+$\avg N = 1$, is close to the peak but below the mean.}
+
+The histogram follows the exact density (figure~\ref{fig:4.14}, right). The distribution is skewed to
+long times (median 5.94): the last few particles survive for a random time of order $1/(\lambda-\mu)$,
+which adds to the deterministic decay time.
+

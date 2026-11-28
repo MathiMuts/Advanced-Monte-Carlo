@@ -3,7 +3,52 @@
 % Figures:            \includegraphics{4.05-stochastic-matrices/figures/<name>}
 \exercise{5}{Stochastic matrices}
 
-% Suggested structure:
-%   short problem description and method
-%   \subsection per sub-question (analysis, simulation details, figure, discussion)
-%   \kulbox[5pt]{...} with the main result, if any
+A matrix $P$ is stochastic if $P_{ij} \ge 0$ and every column sums to one, $\sum_i P_{ij} = 1$.
+$P_{ij} = p(j\to i)$ is the probability to jump from state $j$ to state $i$ in one step, and a
+probability vector evolves as $w(t+\Delta t) = Pw(t)$ \cite{Carlon2025}. The four statements below
+are proven by hand and checked on random matrices in the notebook (seed~1).
+
+\subsection{Non-negative vectors stay non-negative}
+
+If $w_j \ge 0$ for all $j$, then $(Pw)_i = \sum_j P_{ij}w_j$ is a sum of non-negative terms, so
+$Pw \ge 0$, and by induction $P^nw \ge 0$ for all $n$. The total probability is also conserved:
+$\sum_i (Pw)_i = \sum_j w_j\sum_i P_{ij} = \sum_j w_j$.
+
+\subsection{The product of two stochastic matrices}
+
+For stochastic $P$ and $Q$, $(PQ)_{ij} = \sum_k P_{ik}Q_{kj} \ge 0$ and
+$\sum_i (PQ)_{ij} = \sum_k Q_{kj}\sum_i P_{ik} = \sum_k Q_{kj} = 1$. So $PQ$ is stochastic, and so is
+$P^n$, the transition matrix for $n$ steps.
+
+\subsection{$\|Py\|_1 \le \|y\|_1$ and $|\lambda| \le 1$}
+
+For any real or complex vector $y$, the triangle inequality and $P_{ij} \ge 0$ give
+\begin{equation}
+  \|Py\|_1 = \sum_i \Big|\sum_j P_{ij}y_j\Big| \le \sum_i\sum_j P_{ij}|y_j| = \sum_j |y_j| = \|y\|_1 .
+\end{equation}
+If $Pv = \lambda v$ with $v \ne 0$, then $|\lambda|\,\|v\|_1 = \|Pv\|_1 \le \|v\|_1$, so $|\lambda| \le 1$.
+Equality holds for a vector with entries of one sign, which is why the numerical maximum of
+$\|Py\|_1/\|y\|_1$ over $10^4$ random $y$ is exactly 1.000.
+
+\subsection{There is always an eigenvalue $\lambda = 1$}
+
+The column sums are one, so $u = (1,\dots,1)$ is a left eigenvector: $(u^TP)_j = \sum_i P_{ij} = 1 = u_j$.
+$P$ and $P^T$ have the same characteristic polynomial, so $\lambda = 1$ is also an eigenvalue of $P$.
+Its right eigenvector is the stationary distribution $\pi$. Writing $w = \pi + \sum_{k\ge2}c_kv^{(k)}$ in
+the eigenvectors, $P^nw - \pi = \sum_{k\ge2}c_k\lambda_k^nv^{(k)}$, so for an ergodic chain
+($|\lambda_k| < 1$ for $k \ge 2$) the distance to $\pi$ decays as $|\lambda_2|^n$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{4.05-stochastic-matrices/figures/spectrum}
+  \caption{Left: eigenvalues of 500 random $6\times6$ stochastic matrices (uniform entries, columns
+    normalised) and of a cyclic permutation, all inside the unit circle. Right: distance
+    $\|P^nw-\pi\|_1$ for the lazy chain $P = 0.7\,I + 0.3\,R$ ($R$ random stochastic) and a random start
+    $w$, against $|\lambda_2|^n$. Seed 1.}
+  \label{fig:4.5-spectrum}
+\end{figure}
+
+Figure~\ref{fig:4.5-spectrum} shows both results. The largest $|\lambda|$ over 500 random matrices is
+$1.000000000000$, and every one has $\lambda = 1$. For the lazy chain $|\lambda_2| = 0.748$, and the measured decay
+rate between $n = 20$ and 30 is 0.758. A cyclic permutation is stochastic too, but all its eigenvalues
+lie on the unit circle: it is periodic, so $P^nw$ does not converge.

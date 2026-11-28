@@ -51,18 +51,18 @@ reactions).
 | 4.2 | [Gaussian RNG](Exercises/4.02-gaussian-rng/) | yes | Box–Muller | ✅ done (in report) |
 | 4.3 | [Monte Carlo integration (I)](Exercises/4.03-mc-integration-1/) | yes | importance sampling, $\sigma^2\sim 1/N$ | ✅ done (in report) |
 | 4.4 | [Monte Carlo integration (II)](Exercises/4.04-mc-integration-2-metropolis/) | yes | Metropolis, equilibration | ✅ done (in report) |
-| 4.5 | [Stochastic matrices](Exercises/4.05-stochastic-matrices/) | yes | Markov chains, eigenvalues (analytical) | ⬜ todo |
-| 4.6 | [Detailed balance](Exercises/4.06-detailed-balance/) | yes | detailed vs. global balance (analytical) | ⬜ todo |
-| 4.7 | [Ising model: uniform sampling](Exercises/4.07-ising-uniform-sampling/) | yes | uniform sampling, hit-and-miss, reweighting | ⬜ todo |
-| 4.8 | [Metropolis for the Ising model](Exercises/4.08-ising-metropolis/) | yes | magnetization, autocorrelation, critical slowing down | ⬜ todo |
-| 4.9 | [Heat bath for the Potts model](Exercises/4.09-potts-heat-bath/) | one of 4.9–4.11 | heat bath vs. Metropolis | ⬜ todo |
+| 4.5 | [Stochastic matrices](Exercises/4.05-stochastic-matrices/) | yes | Markov chains, eigenvalues (analytical) | ✅ done (in report) |
+| 4.6 | [Detailed balance](Exercises/4.06-detailed-balance/) | yes | detailed vs. global balance (analytical) | ✅ done (in report) |
+| 4.7 | [Ising model: uniform sampling](Exercises/4.07-ising-uniform-sampling/) | yes | uniform sampling, hit-and-miss, reweighting | ✅ done (in report) |
+| 4.8 | [Metropolis for the Ising model](Exercises/4.08-ising-metropolis/) | yes | magnetization, autocorrelation, critical slowing down | ✅ done (in report) |
+| 4.9 | [Heat bath for the Potts model](Exercises/4.09-potts-heat-bath/) | one of 4.9–4.11 | heat bath vs. Metropolis | ✅ done (in report) |
 | 4.10 | [Kawasaki: local version](Exercises/4.10-kawasaki-local/) | one of 4.9–4.11 | conserved order parameter | ⬜ todo |
 | 4.11 | [Kawasaki: non-local version](Exercises/4.11-kawasaki-nonlocal/) | one of 4.9–4.11 | non-local moves, coarsening | ⬜ todo |
-| 4.12 | [Hard disks](Exercises/4.12-hard-disks/) | yes | packing fraction, $g(r)$, cell lists | ⬜ todo |
-| 4.13 | [Persistent random walk in continuous time](Exercises/4.13-persistent-random-walk-continuous-time/) | yes | continuous-time MC, first passage | ⬜ todo |
-| 4.14 | [Birth–annihilation process](Exercises/4.14-birth-annihilation/) | yes | Gillespie, extinction times | ⬜ todo |
-| 4.15 | [Lotka–Volterra model](Exercises/4.15-lotka-volterra/) | yes | Gillespie, predator–prey, absorbing states | ⬜ todo |
-| 4.16 | [Brusselator](Exercises/4.16-brusselator/) | yes | Gillespie, limit cycle | ⬜ todo |
+| 4.12 | [Hard disks](Exercises/4.12-hard-disks/) | yes | packing fraction, $g(r)$, cell lists | ✅ done (in report) |
+| 4.13 | [Persistent random walk in continuous time](Exercises/4.13-persistent-random-walk-continuous-time/) | yes | continuous-time MC, first passage | ✅ done (in report) |
+| 4.14 | [Birth–annihilation process](Exercises/4.14-birth-annihilation/) | yes | Gillespie, extinction times | ✅ done (in report) |
+| 4.15 | [Lotka–Volterra model](Exercises/4.15-lotka-volterra/) | yes | Gillespie, predator–prey, absorbing states | ✅ done (in report) |
+| 4.16 | [Brusselator](Exercises/4.16-brusselator/) | yes | Gillespie, limit cycle | ✅ done (in report) |
 
 Status legend: ⬜ todo | 🟨 in progress | ✅ done (in report)
 

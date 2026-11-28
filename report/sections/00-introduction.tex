@@ -1,3 +1,20 @@
 % Introduction: purpose of the report, programming language and tools,
-% general conventions (k_B = 1, J = 1, MC sweep = one attempted update per
-% spin/particle, seeds, error-bar method), and where the code can be found.
+% general conventions, and where the code can be found.
+
+This report contains my solutions to the problems of Chapter~4 of the lecture notes \cite{Carlon2025}:
+the required problems 4.1--4.8 and 4.12--4.16, and problem 4.9 (heat bath for the Potts model) of the
+optional set. Each section answers one problem, with one subsection per sub-question.
+
+\textbf{Conventions.} $k_B = 1$ and $J = 1$ throughout. One Monte Carlo sweep is one attempted update per
+spin or particle. Error bars are one standard error. For independent samples this is $s/\sqrt n$; for
+Markov-chain data the equilibration period is discarded first, and the error comes from blocking or from
+the integrated autocorrelation time, $\sigma = \sqrt{2\tau_{\text{int}}/n}\,s$. Deviations from exact or
+literature values are given in units of this error.
+
+\textbf{Code.} Everything is written in Python~3 with \texttt{numpy}, \texttt{scipy} and
+\texttt{matplotlib}; the hot loops of the lattice, particle and Gillespie simulations are compiled with
+\texttt{numba}. Every problem has its own folder \texttt{Exercises/4.XX-name/} with a \texttt{functions.py}
+(samplers, simulations, analysis, plot helpers) and a notebook \texttt{code.ipynb} that sets all parameters
+in its first cells, runs the functions and stores the printed numbers and the figures. Random numbers
+come from \texttt{numpy.random.default\_rng} with a fixed seed (seed~1 unless stated otherwise), so every
+number and figure in this report can be reproduced by re-running the notebook.

@@ -2,7 +2,7 @@
 
 | Required | Type | Problem in notes | Status |
 |---|---|---|---|
-| ✅ yes | simulation | [p. 39–41](../../Coursenotes/monte_carlo_2025.pdf#page=39) | ⬜ todo |
+| ✅ yes | simulation | [p. 39–41](../../Coursenotes/monte_carlo_2025.pdf#page=39) | ✅ done (in report) |
 
 ## Question
 
@@ -23,12 +23,12 @@ Exact spontaneous magnetization: $m(T) = \left[1-\sinh^{-4}(2J/T)\right]^{1/8}$ 
 
 **Sub-questions**
 
-- [ ] (a) $T = 2$, $N = 50$: plot $m$ vs. MC time (cf. Fig. 3 of the notes) and compare $\langle m\rangle$ with the exact value.
-- [ ] (b) Estimate the equilibration time $\tau_{eq}$ from the plot.
-- [ ] (c) Energy histogram at $T = 2$ (sampling after $\tau_{eq}$); compare with the reweighting result of [4.7](../4.07-ising-uniform-sampling/).
-- [ ] (d) $N = 50$, $T = 2.2$: compute $\chi(t)$ (per sweep), normalized by $\chi(0)$.
-- [ ] (e) Determine the correlation time $\tau$ from $\chi(t)\sim e^{-t/\tau}$.
-- [ ] (f) *Optional:* at $T = T_c$, compute $\tau$ for $N = 5, 10, 25$; show critical slowing down (growth with $N$, much larger than at $T=2$) and fit $\tau\sim N^z$ to estimate $z$.
+- [x] (a) $T = 2$, $N = 50$: plot $m$ vs. MC time (cf. Fig. 3 of the notes) and compare $\langle m\rangle$ with the exact value.
+- [x] (b) Estimate the equilibration time $\tau_{eq}$ from the plot.
+- [x] (c) Energy histogram at $T = 2$ (sampling after $\tau_{eq}$); compare with the reweighting result of [4.7](../4.07-ising-uniform-sampling/).
+- [x] (d) $N = 50$, $T = 2.2$: compute $\chi(t)$ (per sweep), normalized by $\chi(0)$.
+- [x] (e) Determine the correlation time $\tau$ from $\chi(t)\sim e^{-t/\tau}$.
+- [x] (f) *Optional:* at $T = T_c$, compute $\tau$ for $N = 5, 10, 25$; show critical slowing down (growth with $N$, much larger than at $T=2$) and fit $\tau\sim N^z$ to estimate $z$.
 
 ## Relevant topics
 
@@ -71,10 +71,35 @@ Python's built-in `code` module, which IPython/Jupyter need. Thanks to
 
 ## Possible exam questions
 
-- Prove that the Metropolis acceptance satisfies detailed balance.
-- Why does $\tau$ diverge at $T_c$ and how does Wolff solve it?
-- How does $\tau$ enter the statistical error of $\langle m\rangle$?
+- *Prove that the Metropolis acceptance satisfies detailed balance.* With symmetric selection $g(\mu\to\nu) = g(\nu\to\mu) = 1/N^2$ and
+  $A = \min(1, e^{-\beta\Delta E})$: if $E_\nu > E_\mu$, $A(\mu\to\nu)/A(\nu\to\mu) = e^{-\beta(E_\nu-E_\mu)}/1 = p_\nu/p_\mu$; the other case is the same with roles swapped.
+- *Why does $\tau$ diverge at $T_c$, and how does Wolff solve it?* $\xi$ diverges, and single-spin flips have to move domain walls of
+  clusters of size $\xi$ by diffusion: $\tau \sim \xi^z$, on a finite lattice $\tau \sim N^z$ with $z \approx 2.17$. Wolff flips whole clusters
+  (built with $p = 1 - e^{-2\beta J}$), so large correlated regions change in one step: $z \approx 0.25$.
+- *How does $\tau$ enter the error of $\langle m\rangle$?* $\sigma_{\langle m\rangle} = \sqrt{2\tau_\text{int}/n}\,\sigma_m$ for $n$ measurements
+  (Eq. 41 of the notes: $\sqrt{(1+2\tau/\Delta T)/(n-1)}$); only $n/2\tau_\text{int}$ measurements are independent.
+- *How many exponentials are needed?* $\Delta E \in \{-8,-4,0,4,8\}$, only $\Delta E = 4$ and 8 need $e^{-\beta\Delta E}$: two values.
+- *Why $|m|$?* On a finite lattice the system tunnels between $+m$ and $-m$, so $\langle m\rangle = 0$; $|m|$ estimates the spontaneous magnetization.
 
 ## Results & notes
 
-_To be filled in._
+Numba Metropolis (`metropolis`), 11–16 ns per attempted flip. `SEED = 1`, $10^4$ sweeps discarded before every measurement.
+
+- (a) $T = 2$, $N = 50$, $2\times10^5$ sweeps: $\langle|m|\rangle = 0.91160 \pm 0.00022$ (blocking, $B = 10^4$) vs. exact 0.91132 (+1.3σ).
+  Blocked error / naive error = 5.6, so $2\tau_\text{int} \approx 31$ sweeps. $\sigma_{|m|} = 0.017$.
+- (b) 40 runs from random configurations: $\tau_\text{eq}$ (first sweep with $|m| > \langle|m|\rangle - \sigma = 0.894$): median 672,
+  10 % / 90 % quantiles 245 / 2260, max 4577 sweeps (that run sits near $|m| \approx 0.2$ for thousands of sweeps: stripe state).
+- (c) $\langle e\rangle$ per bond: $N = 50$: $-0.87301 \pm 0.00015$ vs. Kaufman $-0.87278$ (−1.5σ); $N = 16$: $-0.87283 \pm 0.00033$ vs. $-0.87277$ (−0.2σ).
+  $\sigma_e = 0.017$ ($N = 50$), $0.053$ ($N = 16$). Reweighting from 4.7 gives $-0.19$: completely wrong ([`magnetization_energy`](figures/magnetization_energy.png)).
+- (d, e) $T = 2.2$, $N = 50$, $10^6$ sweeps: $\langle|m|\rangle = 0.7867 \pm 0.0010$ (infinite lattice 0.7848). Exponential fit of $\chi(t)$
+  where $0.5 > \chi > 0.05$: $\tau = 154 \pm 25$ sweeps (error: fit in 10 separate parts), $\tau_\text{int} = 105$.
+- (f) $\tau$ of $|m|$ (sweeps), $10^6$ sweeps at $T_c$, $2\times10^5$ at $T = 2$ (ordered start, to avoid stripe states):
+
+  | $N$ | 5 | 10 | 25 | 50 | 100 |
+  |---|---|---|---|---|---|
+  | $T_c$ | $4.2 \pm 0.1$ | $16.4 \pm 0.8$ | $119 \pm 13$ | $490 \pm 80$ | $2900 \pm 900$ |
+  | $T = 2$ | $3.6 \pm 0.2$ | $8.9 \pm 1.4$ | $14 \pm 2$ | $11.7 \pm 1.3$ | $15 \pm 6$ |
+
+  $z = 2.06 \pm 0.04$ (all sizes), $2.20 \pm 0.20$ ($N \ge 25$); literature 2.17. Ratio $\tau(T_c)/\tau(2)$ = 190 at $N = 100$ ([`autocorrelation`](figures/autocorrelation.png)).
+- Notes: a first version of (f) computed $\chi(t)$ only to $t = 3000$, too short for $N = 100$ ($\tau \approx 2000$), and started the
+  $T = 2$ runs from random states, so the $N = 100$ run was stuck in a stripe state. Fixed: $t_\text{max} = 15000$, ordered start at $T = 2$.

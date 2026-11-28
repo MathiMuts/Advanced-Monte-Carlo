@@ -36,3 +36,27 @@ def save_figure(fig, name):
 
 
 # --- Exercise code -------------------------------------------------------------
+
+
+def cycle_matrix(a, b, c):
+    """Stochastic matrix of the cycle 1 -> 2 -> 3 -> 1 with jump probabilities a, b, c (columns = from-state)."""
+    return np.array([[1 - a, 0, c],
+                     [a, 1 - b, 0],
+                     [0, b, 1 - c]])
+
+
+def boltzmann_rates(E, beta, c0):
+    """Rates a, b, c = c0 exp(beta (E_i - E_3)): then a p_1 = b p_2 = c p_3 for the Boltzmann p_i."""
+    return c0 * np.exp(beta * (np.asarray(E) - E[2]))
+
+
+def simulate_chain(P, n_steps, rng, start=0):
+    """Run the Markov chain with transition matrix P; returns the visited states."""
+    cum = np.cumsum(P, axis=0)          # column j: cumulative probabilities to go from j to 0, 1, 2
+    u = rng.random(n_steps)
+    states = np.empty(n_steps, dtype=int)
+    s = start
+    for t in range(n_steps):
+        s = np.searchsorted(cum[:, s], u[t], side="right")
+        states[t] = s
+    return states

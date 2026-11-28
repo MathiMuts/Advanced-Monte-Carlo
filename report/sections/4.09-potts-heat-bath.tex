@@ -3,7 +3,73 @@
 % Figures:            \includegraphics{4.09-potts-heat-bath/figures/<name>}
 \exercise{9}{Heat bath algorithm for the Potts model}
 
-% Suggested structure:
-%   short problem description and method
-%   \subsection per sub-question (analysis, simulation details, figure, discussion)
-%   \kulbox[5pt]{...} with the main result, if any
+In the $q$-state Potts model $s_i \in \{0,\dots,q-1\}$ and $E = -J\sum_{\langle ij\rangle}\delta_{s_is_j}$ ($J = 1$,
+periodic $N\times N$ lattice, $e = E/N^2 \in [-2,0]$). The ordered phase has most spins equal; the
+transition is at $\Tc = 1/\ln(1+\sqrt q)$ \cite{Baxter1973}, first order for $q > 4$. Both algorithms pick a
+site $k$ at random. Let $n_m$ be the number of neighbours of $k$ with value $m$, so that $E_m = -n_m + \text{const}$
+when $s_k = m$. Since $n_m \in \{0,\dots,4\}$, only five Boltzmann factors exist, and they are computed once.
+\begin{itemize}
+  \item \textbf{Heat bath:} the new value $m$ is drawn with probability $e^{\beta n_m}/\sum_{m'}e^{\beta n_{m'}}$
+        and always accepted.
+  \item \textbf{Metropolis:} propose one of the $q-1$ other values uniformly and accept with
+        $\min(1, e^{-\beta\Delta E})$, $\Delta E = n_{\text{old}} - n_{\text{new}}$.
+\end{itemize}
+
+\subsection{Detailed balance and ergodicity}
+
+Let $\mu$ and $\nu$ differ only at site $k$, with $s_k = n'$ in $\mu$ and $s_k = n$ in $\nu$. Then
+\begin{equation}
+  \frac{P(\mu\to\nu)}{P(\nu\to\mu)}
+  = \frac{\frac1M\, e^{-\beta E_n}/\sum_m e^{-\beta E_m}}{\frac1M\, e^{-\beta E_{n'}}/\sum_m e^{-\beta E_m}}
+  = e^{-\beta(E_\nu - E_\mu)} ,
+\end{equation}
+because the normalisation $\sum_m e^{-\beta E_m}$ depends only on the neighbours of $k$, which are the same
+in $\mu$ and $\nu$. This is detailed balance with respect to the Boltzmann distribution. (The prefactor
+$1/qM$ of the notes cancels in the same way.) Every value has a non-zero probability at every site, so
+any configuration can be reached from any other in at most $M = N^2$ steps: the chain is ergodic.
+
+As a test of the code, $q = 2$ is the Ising model: $\delta_{s_is_j} = (1+\sigma_i\sigma_j)/2$ gives
+$e_{\text{Potts}}(T) = -1 + \frac12u_{\text{Ising}}(2T)$, with $u$ Onsager's energy per spin
+\cite{Onsager1944}. On a $40\times40$ lattice ($2\times10^4$ sweeps after $2\times10^4$ discarded) both
+algorithms agree with it within 1.6 error bars at $T = 0.9$, 1.0 and 1.3, e.g. $-1.9297 \pm 0.0003$
+(heat bath) against $-1.9297$ at $T = 0.9$.
+
+\subsection{Equilibration at $q = 10$, $T = 0.5$}
+
+We start 200 runs per algorithm from random configurations of the $20\times20$ lattice. Runs from the
+ordered state give the equilibrium value $\avg e = -1.9864 \pm 0.0001$ for both algorithms, with spread
+$\sigma_e = 0.012$. For each run, $\taueq$ is the first sweep with $e(t) \le \avg e + 2\sigma_e = -1.962$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{4.09-potts-heat-bath/figures/potts}
+  \caption{Left: energy per spin against sweeps for $q = 10$, $T = 0.5$, $N = 20$, from random
+    configurations; thick lines average 200 runs per algorithm, thin lines show one run, dashed lines the
+    median $\taueq$. Middle: configurations after 300 sweeps of a run with typical $\taueq$. Right: heat-bath
+    $\avg e(T)$ for $q = 10$ on a $40\times40$ lattice, from an ordered and from a random start, $2000$
+    discarded and $10^4$ measured sweeps per $T$. Seed 1.}
+  \label{fig:4.9}
+\end{figure}
+
+Figure~\ref{fig:4.9} (left) shows the relaxation. Heat bath reaches equilibrium after a median of 202 sweeps
+(interquartile range 149--277), Metropolis after 1060 sweeps (776--1646), and 5 of the 200 Metropolis runs
+are still stuck in a state with several domains after $10^4$ sweeps. The snapshots show the reason: after
+300 sweeps the heat-bath lattice is nearly uniform, while the Metropolis lattice still has large domains.
+
+\subsection{Which algorithm is faster?}
+
+\kulbox[5pt]{For $q = 10$, $T = 0.5$, $N = 20$, heat bath equilibrates $5.3 \pm 0.3$ times faster than Metropolis
+in sweeps (ratio of the median $\taueq$, bootstrap error) and about 3.6 times faster in CPU time.}
+
+A heat-bath update costs more, because all $q$ weights are summed: 8.4\,$\upmu$s against 5.7\,$\upmu$s per sweep
+(timings vary by about 10\,\% between runs). The gain comes from the proposals. Metropolis proposes a random
+value among $q-1 = 9$, and at low $T$ almost all of these lower the number of equal neighbours and are
+rejected. Heat bath directly picks the value that most neighbours have. The larger $q$, the larger the
+advantage. For $q = 2$ heat bath is Glauber dynamics: it accepts a flip with $\Delta E = 0$ only half of the
+time and is slower than Metropolis \cite{Carlon2025}.
+
+\textbf{Check of $\Tc$.} The scan in figure~\ref{fig:4.9} (right) shows the energy jump of the first-order
+transition. Up to $T = 0.695$ and from $T = 0.71$ on, both starts give the same energy. At $T = 0.700$ and
+$0.705$ they stay on different branches during $10^4$ sweeps (hysteresis: $-1.684$ and $-1.169$ at
+$T = 0.700$). The transition therefore lies between 0.695 and 0.71, in agreement with
+$\Tc = 1/\ln(1+\sqrt{10}) = 0.7012$.

@@ -2,7 +2,7 @@
 
 | Required | Type | Problem in notes | Status |
 |---|---|---|---|
-| ✅ yes | analytical (proofs) | [p. 35–36](../../Coursenotes/monte_carlo_2025.pdf#page=35) | ⬜ todo |
+| ✅ yes | analytical (proofs) | [p. 35–36](../../Coursenotes/monte_carlo_2025.pdf#page=35) | ✅ done (in report) |
 
 ## Question
 
@@ -14,10 +14,10 @@ A *non-negative vector* has all entries $\ge 0$.
 
 **Sub-questions**
 
-- [ ] (a) Show that, starting from a non-negative vector $w$, $P$ generates non-negative vectors at all later times.
-- [ ] (b) Show that the product of two stochastic matrices is stochastic.
-- [ ] (c) With $\|w\|_1 = \sum_j |w_j|$ and an arbitrary (possibly negative) vector $y$, show that $\|Py\|_1 \le \|y\|_1$, and deduce that every eigenvalue satisfies $|\lambda|\le 1$.
-- [ ] (d) Show that a stochastic matrix has at least one eigenvalue $\lambda = 1$. (Hint: a suitable *left* eigenvector.)
+- [x] (a) Show that, starting from a non-negative vector $w$, $P$ generates non-negative vectors at all later times.
+- [x] (b) Show that the product of two stochastic matrices is stochastic.
+- [x] (c) With $\|w\|_1 = \sum_j |w_j|$ and an arbitrary (possibly negative) vector $y$, show that $\|Py\|_1 \le \|y\|_1$, and deduce that every eigenvalue satisfies $|\lambda|\le 1$.
+- [x] (d) Show that a stochastic matrix has at least one eigenvalue $\lambda = 1$. (Hint: a suitable *left* eigenvector.)
 
 ## Relevant topics
 
@@ -48,9 +48,22 @@ Python's built-in `code` module, which IPython/Jupyter need. Thanks to
 
 ## Possible exam questions
 
-- Why does $\lambda=1$ correspond to the stationary distribution? Why is it unique for an ergodic chain?
-- What determines the speed of convergence to equilibrium (second-largest eigenvalue)?
+- *Why does $\lambda=1$ correspond to the stationary distribution? Why is it unique for an ergodic chain?*
+  $P\pi = \pi$ is exactly the eigenvalue equation with $\lambda = 1$. For an ergodic (irreducible and aperiodic) chain
+  Perron–Frobenius says that $\lambda = 1$ is a simple eigenvalue and all others have $|\lambda| < 1$, so there is one
+  stationary vector and $P^n w \to \pi$ from any start.
+- *What determines the speed of convergence to equilibrium?* The second-largest $|\lambda_2|$:
+  $\|P^nw - \pi\| \sim |\lambda_2|^n$, i.e. a relaxation time $\tau = -1/\ln|\lambda_2|$ steps (Eq. 36 of the notes).
+- *Why do the other eigenvectors sum to zero?* $u^T P = u^T$ with $u = (1,\dots,1)$, so $u^T v^{(k)} = \lambda_k u^T v^{(k)}$; for $\lambda_k \ne 1$ this forces $\sum_i v^{(k)}_i = 0$.
 
 ## Results & notes
 
-_To be filled in._
+All proofs are in the report section and in the notebook markdown. Numerical check, `SEED = 1`:
+
+- (a) A random $6\times6$ stochastic matrix keeps $P^n w \ge 0$ (smallest entry 0.054 for $n \le 40$), and $\sum_i (P^nw)_i = 1$ to $7\times10^{-16}$.
+- (b) $PQ$ of two random stochastic matrices: column sums 1 to $2\times10^{-16}$.
+- (c) $\max \|Py\|_1/\|y\|_1 = 1.000000$ over $10^4$ random $y$ (equality for $y$ of one sign); the largest $|\lambda|$ of 500 random
+  matrices is $1.000000000000$. A cyclic permutation has all $|\lambda| = 1$ (roots of unity): periodic chain, no convergence.
+- (d) $u^TP = u^T$ exactly. For the lazy chain $P = 0.7I + 0.3R$: $|\lambda_2| = 0.748$, measured decay of $\|P^nw - \pi\|_1$ between
+  $n = 20$ and 30: 0.758 per step ([`spectrum`](figures/spectrum.png)). (Uniform random matrices mix so fast, $|\lambda_2| \approx 0.2$,
+  that the distance hits machine precision before the decay can be measured; hence the lazy chain.)

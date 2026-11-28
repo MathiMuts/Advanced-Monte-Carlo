@@ -2,7 +2,7 @@
 
 | Required | Type | Problem in notes | Status |
 |---|---|---|---|
-| ✅ yes | simulation | [p. 48](../../Coursenotes/monte_carlo_2025.pdf#page=48) | ⬜ todo |
+| ✅ yes | simulation | [p. 48](../../Coursenotes/monte_carlo_2025.pdf#page=48) | ✅ done (in report) |
 
 ## Question
 
@@ -14,10 +14,10 @@ with $k_1 = 1$, $k_2 = 0.005$, $k_3 = 0.6$, initial state 100 prey and 20 predat
 
 **Sub-questions**
 
-- [ ] (a) With Gillespie, plot the trajectory in the $(X_1, X_2)$ plane and $X_1(t)$, $X_2(t)$ vs. time.
-- [ ] (b) Estimate the average number of oscillations before reaching one of the two absorbing states ($X_1 = X_2 = 0$, or $X_1\to\infty$, $X_2 = 0$).
-- [ ] (c) How often does the system end in $X_1 = X_2 = 0$ compared to $X_1\to\infty$, $X_2 = 0$?
-- [ ] (d) Distribution of extinction times (time to reach $X_1 = 0$ or $X_2 = 0$).
+- [x] (a) With Gillespie, plot the trajectory in the $(X_1, X_2)$ plane and $X_1(t)$, $X_2(t)$ vs. time.
+- [x] (b) Estimate the average number of oscillations before reaching one of the two absorbing states ($X_1 = X_2 = 0$, or $X_1\to\infty$, $X_2 = 0$).
+- [x] (c) How often does the system end in $X_1 = X_2 = 0$ compared to $X_1\to\infty$, $X_2 = 0$?
+- [x] (d) Distribution of extinction times (time to reach $X_1 = 0$ or $X_2 = 0$).
 
 ## Relevant topics
 
@@ -57,9 +57,20 @@ Python's built-in `code` module, which IPython/Jupyter need. Thanks to
 
 ## Possible exam questions
 
-- Why does the stochastic model always go extinct while the deterministic one oscillates forever?
-- What is conserved in the deterministic Lotka–Volterra model?
+- *Why does the stochastic model always go extinct while the deterministic one oscillates forever?* The deterministic orbits are neutrally
+  stable (conserved $V$); noise moves the system from orbit to orbit, a random walk in $V$ with no restoring force, until an orbit touches an
+  axis, which is absorbing. Here the orbit passes $X_1 \approx 4$, so extinction comes after $\sim 3$ oscillations.
+- *What is conserved in the deterministic model?* $V = k_2X_1 - k_3\ln X_1 + k_2X_2 - k_1\ln X_2$ (from $dX_1/dX_2$, separable).
 
 ## Results & notes
 
-_To be filled in._
+$k_1 = 1$, $k_2 = 0.005$, $k_3 = 0.6$, start $(100, 20)$, Gillespie (numba), $10^4$ runs, `SEED = 1`.
+
+- Rate equations: fixed point $(120, 200)$; $V$ conserved to $3\times10^{-10}$ along the `solve_ivp` solution; orbit through $(100, 20)$:
+  period 10.80 (small oscillations $2\pi/\sqrt{k_1k_3} = 8.11$), $X_1 \in [4.35, 594]$, $X_2 \in [19.8, 746]$.
+- (a) One run: 10 912 events, prey extinct at $t = 24.8$; drifts off the deterministic orbit and out of phase.
+- (b) Oscillations = full turns of the winding angle around $(120, 200)$: $\langle n\rangle = 3.08 \pm 0.06$, $P(n = 0) = 0.34$, max 59.
+- (c) Prey die first ($X_1 = X_2 = 0$): $0.966 \pm 0.002$; predators die first ($X_1\to\infty$): $0.034 \pm 0.002$.
+- (d) Extinction time: mean $36.3 \pm 0.5$, median 17.3, tail $\sim e^{-t/66}$; peaks spaced by one period (extinction near the low-prey corner).
+  Predators-first runs last longer ($48 \pm 4$ vs. $35.9 \pm 0.5$). Figure [`lotka_volterra`](figures/lotka_volterra.png).
+- A first version found a period of 4.85: the crossing level $X_2 = 20$ sits right at the orbit minimum (19.8) and was crossed twice per cycle. Now: upward crossings of $X_1 = 120$.

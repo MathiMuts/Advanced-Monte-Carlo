@@ -1,9 +1,39 @@
 % Problem 4.6: Detailed balance
 % Notes and checklist: ../Exercises/4.06-detailed-balance/README.md
-% Figures:            \includegraphics{4.06-detailed-balance/figures/<name>}
 \exercise{6}{Detailed balance}
 
-% Suggested structure:
-%   short problem description and method
-%   \subsection per sub-question (analysis, simulation details, figure, discussion)
-%   \kulbox[5pt]{...} with the main result, if any
+Three states with energies $E_1 < E_2 < E_3$ can only jump around the cycle $1\to2\to3\to1$, or stay
+\cite{Carlon2025}. With jump probabilities $a = p(1\to2)$, $b = p(2\to3)$ and $c = p(3\to1)$ per step,
+\begin{equation}
+  P = \begin{pmatrix} 1-a & 0 & c\\ a & 1-b & 0\\ 0 & b & 1-c \end{pmatrix}, \qquad 0 < a, b, c \le 1 .
+\end{equation}
+
+\subsection{Detailed balance and ergodicity}
+
+Detailed balance between states 1 and 2 requires $P_{21}p_1 = P_{12}p_2$, that is $a\,p_1 = 0$. This is
+impossible for $a > 0$ and $p_1 > 0$, so the dynamics never satisfies detailed balance. It is ergodic
+for $a, b, c > 0$: every state reaches every other one around the cycle, and the diagonal elements
+$1-a > 0$ make the chain aperiodic. Stationarity, $P\pi = \pi$, only requires
+\begin{equation}
+  a\,\pi_1 = b\,\pi_2 = c\,\pi_3 \equiv J ,
+\end{equation}
+a constant probability current $J$ around the cycle (global balance). With equal rates the stationary
+vector is uniform, $(1/3, 1/3, 1/3)$, so arbitrary rates do not give the Boltzmann distribution.
+
+\subsection{Rates that give the Boltzmann distribution}
+
+Choose $a = c_0e^{\beta(E_1-E_3)}$, $b = c_0e^{\beta(E_2-E_3)}$ and $c = c_0$ with $0 < c_0 \le 1$. All three
+are at most $c_0$ because $E_i \le E_3$. Then $a\,p_1 = b\,p_2 = c\,p_3 = c_0e^{-\beta E_3}/Z$ for
+$p_i = e^{-\beta E_i}/Z$, so the Boltzmann distribution is stationary, and by ergodicity it is the unique
+equilibrium.
+
+\kulbox[5pt]{The cycle $1\to2\to3\to1$ never satisfies detailed balance, yet with the rates
+$a, b, c = c_0e^{\beta(E_i-E_3)}$ its stationary state is Boltzmann. Detailed balance is sufficient,
+not necessary: global balance $P\pi = \pi$ is what matters.}
+
+Numerical check with $E = (0,1,2)$, $\beta = 1$, $c_0 = 0.5$: $\|Pp - p\| = 0$ to machine precision, and a
+chain of $10^6$ steps visits the states with frequencies $0.6665 \pm 0.0012$, $0.2434 \pm 0.0011$ and
+$0.0900 \pm 0.0004$ (blocking error), against $p = (0.6652, 0.2447, 0.0900)$. It makes $0.13485$ forward
+jumps per step ($3J = 0.13505$) and no backward ones: the steady state carries a net current, unlike a
+true equilibrium. Most algorithms impose detailed balance anyway, because it is a local condition that
+is easy to check for each pair of moves.

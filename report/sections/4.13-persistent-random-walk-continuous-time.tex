@@ -3,7 +3,76 @@
 % Figures:            \includegraphics{4.13-persistent-random-walk-continuous-time/figures/<name>}
 \exercise{13}{Monte Carlo in continuous time for a persistent random walk}
 
-% Suggested structure:
-%   short problem description and method
-%   \subsection per sub-question (analysis, simulation details, figure, discussion)
-%   \kulbox[5pt]{...} with the main result, if any
+A walker on the integers starts at $x = 0$. Per time step $\Delta t = 1$ it stays with probability
+$1-2\varepsilon$ or jumps to $x\pm1$ with probability $\varepsilon$ each, with $\varepsilon = 0.01$
+\cite{Carlon2025}. The brute-force code draws a random number every step, and 98\,\% of them do nothing.
+The continuous-time code only simulates the jumps and adds the time spent on the site in between.
+
+\subsection{Time spent on a site}
+
+The walker leaves a site with probability $p = 2\varepsilon$ per step, independently of the past, so the
+stay $k$ is geometric:
+\begin{equation}
+  P(\Delta t = k) = (1-2\varepsilon)^{k-1}\,2\varepsilon, \qquad
+  \avg{\Delta t} = \frac{1}{2\varepsilon} = 50, \qquad
+  \sigma_{\Delta t} = \frac{\sqrt{1-2\varepsilon}}{2\varepsilon} = 49.5 .
+\end{equation}
+For small $\varepsilon$ this is close to an exponential with rate $2\varepsilon$. A brute-force run of
+$10^7$ steps gives $\avg{\Delta t} = 49.80 \pm 0.11$ and $\sigma_{\Delta t} = 49.2$, and the histogram follows
+the geometric law (figure~\ref{fig:4.13}, left). The continuous-time code draws $k$ exactly, by
+inverting the CDF as in problem~4.1: $k = \lfloor\ln(1-u)/\ln(1-2\varepsilon)\rfloor + 1$. The notes also
+suggest the simpler version that adds the fixed mean $\avg{\Delta t}$ at every jump; we test both.
+
+\subsection{First passage to $x = 20$}
+
+In one dimension the walker reaches $x = 20$ with probability one, but the mean first-passage time is
+infinite: for diffusion with $D = \varepsilon$ the density is
+$f(T) = a\,(4\pi DT^3)^{-1/2}e^{-a^2/4DT}$ with $a = 20$, and its tail $\propto T^{-3/2}$ is not integrable.
+We therefore run $10^4$ walkers per method, stop them at $T_{\max} = 10^7$, and report the median and the
+fraction that has not arrived.
+
+\begin{table}[htbp]
+  \centering
+  \caption{First-passage time to $x = 20$, $\varepsilon = 0.01$, $10^4$ walkers per method stopped at
+    $T_{\max} = 10^7$, seed 1. Median error: bootstrap; fraction: binomial.}
+  \label{tab:4.13}
+  \begin{tabular}{lccr}
+    \toprule
+    method & median $T$ & not arrived & CPU time \\
+    \midrule
+    brute force                                   & $43\,100 \pm 1\,200$ & $0.0396 \pm 0.0020$ & 23.1\,s \\
+    continuous time, geometric $\Delta t$         & $45\,400 \pm 1\,200$ & $0.0375 \pm 0.0019$ & 1.5\,s \\
+    continuous time, fixed $\avg{\Delta t}$       & $45\,300 \pm 1\,100$ & $0.0337 \pm 0.0018$ & 0.3\,s \\
+    diffusion limit                               & $43\,960$            & $0.0357$            & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All three methods give the same distribution within at most 2.2 standard errors (table~\ref{tab:4.13},
+figure~\ref{fig:4.13}, right), and it agrees with the diffusion limit. The capped mean
+$\avg{\min(T, T_{\max})}$ keeps growing with the cap: $5.4\times10^4$, $2.1\times10^5$ and
+$7.1\times10^5$ for $T_{\max} = 10^5$, $10^6$ and $10^7$, approaching $2a\sqrt{T_{\max}/\pi D}$ as expected
+for a divergent mean. The fixed-mean version is exact for the jump sequence but ignores the spread of
+the waiting times; that only matters at short times, when few jumps have been made.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{4.13-persistent-random-walk-continuous-time/figures/first_passage}
+  \caption{Lazy random walk with $\varepsilon = 0.01$, seed 1. Left: distribution of the time spent on one
+    site in a brute-force run of $10^7$ steps, against $(1-2\varepsilon)^{k-1}2\varepsilon$. Right:
+    log-binned density of the first-passage time to $x = 20$ for the three methods ($10^4$ walkers each,
+    stopped at $T_{\max} = 10^7$, error bars $\sqrt{\text{counts}}$), against the diffusion result.}
+  \label{fig:4.13}
+\end{figure}
+
+\subsection{Run time to reach $t = 10^6$}
+
+\kulbox[5pt]{To simulate one walker up to $t = 10^6\,\Delta t$ the brute-force code needs 2.79\,ms ($10^6$
+steps), the continuous-time code 0.174\,ms (about $2\times10^4$ jumps): 16 times faster, with exactly the
+same statistics.}
+
+The ideal gain is $1/2\varepsilon = 50$ (the number of steps per jump), but a continuous-time step costs
+about three times more than a brute-force step: it needs two random numbers and a logarithm instead of one
+random number and a comparison. The gain grows as $1/\varepsilon$, so the method pays off whenever the
+system is stuck most of the time, as in the Ising model at low $T$, where almost every proposed flip is
+rejected.
