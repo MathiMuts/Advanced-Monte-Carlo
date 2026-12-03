@@ -3,13 +3,28 @@
 
 This report contains my solutions to the problems of Chapter~4 of the lecture notes \cite{Carlon2025}:
 the required problems 4.1--4.8 and 4.12--4.16, and problem 4.9 (heat bath for the Potts model) of the
-optional set. Each section answers one problem, with one subsection per sub-question.
+optional set. Each section answers one problem, with one subsection per sub-question. Every section
+first explains the method that is used and why it works, and then shows and discusses the results.
+
+\textbf{Structure.} The problems follow the three parts of the course. Problems 4.1--4.4 are about
+Monte Carlo integration: how to make random numbers with a given density, and why sampling with a
+density close to the integrand (importance sampling) reduces the statistical error. Problems 4.5--4.12
+are about Markov-chain Monte Carlo for systems in equilibrium: stochastic matrices, detailed balance,
+the Metropolis and heat-bath algorithms for the Ising and Potts models, and hard disks. Problems
+4.13--4.16 treat continuous-time Monte Carlo and the Gillespie algorithm for systems out of
+equilibrium (birth-death processes and chemical reaction networks).
 
 \textbf{Conventions.} $k_B = 1$ and $J = 1$ throughout. One Monte Carlo sweep is one attempted update per
-spin or particle. Error bars are one standard error. For independent samples this is $s/\sqrt n$; for
-Markov-chain data the equilibration period is discarded first, and the error comes from blocking or from
-the integrated autocorrelation time, $\sigma = \sqrt{2\tau_{\text{int}}/n}\,s$. Deviations from exact or
-literature values are given in units of this error.
+spin or particle, so that runs on lattices of different sizes can be compared.
+
+\textbf{Error bars.} Each result is an average $\bar x$ of $n$ random samples, and its error bar is the
+\emph{standard error}: how much $\bar x$ would change in a run with another seed. For independent samples it
+is $s/\sqrt n$, with $s$ the standard deviation of the individual samples (in problem~4.1, $s \approx 0.41$ and
+$n = 10^6$ give $0.0004$). Successive states of a Markov chain are correlated, so a run of $n$ steps holds only
+about $n/2\tau_{\text{int}}$ independent samples, with $\tau_{\text{int}}$ the integrated autocorrelation time.
+After discarding the equilibration period, the error bar is therefore $s\sqrt{2\tau_{\text{int}}/n}$
+(sections~\ref{sec:4.4-blocking} and~\ref{sec:4.8-tau}). A deviation of up to about two error bars from an
+exact value is normal statistical noise.
 
 \textbf{Code.} Everything is written in Python~3 with \texttt{numpy}, \texttt{scipy} and
 \texttt{matplotlib}; the hot loops of the lattice, particle and Gillespie simulations are compiled with

@@ -80,7 +80,7 @@ Python's built-in `code` module, which IPython/Jupyter need. Thanks to
 
 $L = 100$, $R = 2$, start on a square lattice, 5000 equilibration sweeps, `SEED = 1`. Numba `sweeps_naive` and `sweeps_cells`.
 
-- (a) $\eta_\text{max} = \pi/(2\sqrt3) = 0.9069$ (triangular packing, rhombic cell of area $2\sqrt3R^2$ with one disk); square lattice $\pi/4$. At most 722 disks.
+- (a) $\eta_\text{max} = \pi/(2\sqrt3) = 0.9069$ (triangular packing, rhombic cell of area $2\sqrt3R^2$ with one disk); square lattice $\pi/4$. At most 721 disks ($0.9069\cdot L^2/\pi R^2 = 721.7$, rounded down).
 - Check: with the same seed, cell list and naive check give *identical* trajectories (max position difference 0.0); smallest distance 4.0004 ≥ 2R.
 - (b) Acceptance (200 sweeps after 1000): e.g. $\eta = 0.5$: 0.83 ($q = 0.25$), 0.49 ($q = 1$), 0.10 ($q = 4$), 0.067 ($q = L/\sqrt N = 5.0$);
   $\eta = 0.7$: 0.54, 0.13, 0.007, 0.006. Production runs use the $q$ with acceptance closest to 0.4.

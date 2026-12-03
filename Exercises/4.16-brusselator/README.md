@@ -27,7 +27,7 @@ $k_3 = 5\times10^{-5}$, $k_4 = 5$.
 ## Course material
 
 - Problem statement: [notes p. 48](../../Coursenotes/monte_carlo_2025.pdf#page=48)
-- Gillespie, J. Phys. Chem. 81, 2340 (1977), Eqs. 44(a–d) and Fig. 15: <http://www.caam.rice.edu/~cox/gillespie.pdf> (note: slightly different notation)
+- Gillespie, J. Phys. Chem. 81, 2340 (1977), Eqs. 44(a–d) and Fig. 15: <https://www.cmor-faculty.rice.edu/~cox/gillespie.pdf> (note: slightly different notation)
 
 ## Files
 
@@ -69,4 +69,4 @@ $k_1 = 5000$, $k_2 = 50$, $k_3 = 5\times10^{-5}$, $k_4 = 5$, Gillespie (numba), 
 - (b) Periods after $t = 3$ (upward crossings of $X_1 = 3000$, re-armed below 1000): $(1000, 2000)$: $1.519 \pm 0.022$; $(1000, 4000)$: $1.525 \pm 0.019$;
   $(5000, 5000)$: $1.563 \pm 0.021$; $(500, 500)$: $1.528 \pm 0.019$ (ODE 1.538). Max $X_1$ per cycle 6620–6770, spread ~300.
   Figure [`brusselator`](figures/brusselator.png). (A first version without re-arming counted noise crossings twice: period 1.24 ± 0.35 for one start.)
-- Not checked: the figure has not been compared side by side with Fig. 15 of Gillespie's paper (paper not in the repo).
+- Compared with Fig. 15 of Gillespie's paper (<https://www.cmor-faculty.rice.edu/~cox/gillespie.pdf>, p. 2353): same clockwise triangular limit cycle reaching ~7000 in X1 and X2; far starts approach along straight lines of slope -1 ("diagonal grooves": the fast reaction 2Y1+Y2 -> 3Y1 keeps X1+X2 constant); the diagonal leg is not retraced exactly (our X1 peak spread ~4 %, Gillespie ~12 % by eye).

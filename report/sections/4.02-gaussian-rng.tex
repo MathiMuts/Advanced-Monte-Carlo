@@ -3,48 +3,52 @@
 % Figures:            \includegraphics{4.02-gaussian-rng/figures/<name>}
 \exercise{2}{Gaussian RNG}
 
-The CDF of a Gaussian is the error function, which has no closed-form inverse. The Box--Muller method
-avoids this by generating two Gaussian numbers at once, in polar coordinates \cite{Carlon2025}.
+The inverse CDF method of problem~4.1 does not work for a Gaussian, because its CDF has no closed-form
+inverse. The Box--Muller method solves this by making two Gaussian numbers at once, in polar coordinates
+\cite{Carlon2025}. All runs use seed~1.
 
 \subsection{The Box--Muller algorithm}
 
-Two independent standard normal numbers have the density $\frac{1}{2\pi}e^{-(x^2+y^2)/2}\,dx\,dy$. With
-$dx\,dy = r\,dr\,d\theta$,
+\textbf{Idea.} Two independent standard Gaussian numbers $x$ and $y$ have the joint density
+$\frac{1}{2\pi}e^{-(x^2+y^2)/2}\,dx\,dy$. In polar coordinates ($dx\,dy = r\,dr\,d\theta$) this becomes
 \begin{equation}
-  f(r,\theta)\,dr\,d\theta
-  = \underbrace{r\,e^{-r^2/2}\,dr}_{r \in [0,\infty)} \; \underbrace{\frac{d\theta}{2\pi}}_{\theta \in [0,2\pi)},
-  \qquad
-  F(r) = 1 - e^{-r^2/2}
-  \;\Longrightarrow\;
-  r = \sqrt{-2\ln(1-u_1)}, \quad \theta = 2\pi u_2 ,
+  \underbrace{r\,e^{-r^2/2}\,dr}_{r \in [0,\infty)} \;\cdot\; \underbrace{\frac{d\theta}{2\pi}}_{\theta \in [0,2\pi)} .
 \end{equation}
-and $x = r\cos\theta$, $y = r\sin\theta$. The Jacobian $r$ makes the radial CDF integrable in closed form.
-Because the density factorises, $r$ and $\theta$ must come from two \emph{independent} uniform numbers;
-using the same $u$ for both puts all points on one spiral (a bug in a first version of the code). The
-density also factorises in Cartesian coordinates, $\phi(x)\phi(y)$, so $x$ and $y$ are independent normal
-numbers.
+So $\theta$ is uniform, and $r$ has CDF $F(r) = 1 - e^{-r^2/2}$, which we can invert. The extra factor $r$
+from the polar coordinates is what makes this possible.
+
+\textbf{Algorithm.} Draw two independent uniform numbers $u_1$ and $u_2$, and compute
+\begin{equation}
+  r = \sqrt{-2\ln(1-u_1)}, \qquad \theta = 2\pi u_2, \qquad x = r\cos\theta, \quad y = r\sin\theta .
+\end{equation}
+Then $x$ and $y$ are two independent Gaussian numbers with mean 0 and variance 1. The two uniform numbers
+must be different: with the same $u$ for $r$ and $\theta$, all points lie on one spiral.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.7\linewidth]{4.02-gaussian-rng/figures/box_muller_hist}\\[2pt]
-  \includegraphics[width=0.3\linewidth]{4.02-gaussian-rng/figures/box_muller_xy}\hspace{0.04\linewidth}%
-  \includegraphics[width=0.42\linewidth]{4.02-gaussian-rng/figures/box_muller_xy_mu_sigma_asym}
+  \includegraphics[width=\linewidth]{4.02-gaussian-rng/figures/box_muller_hist}\\[4pt]
+  \includegraphics[width=0.49\linewidth]{4.02-gaussian-rng/figures/box_muller_xy}\hfill
+  \includegraphics[width=0.49\linewidth]{4.02-gaussian-rng/figures/box_muller_xy_mu_sigma_asym}
   \caption{Box--Muller with $N = 10^5$ pairs, seed 1. Top: histograms (60 bins) of $x$ and $y$ with the
-    exact $\mathcal N(0,1)$ density. Bottom: the pairs $(x,y)$ (left) and the same pairs rescaled with
+    exact Gaussian density. Bottom: the pairs $(x,y)$ (left) and the same pairs with
     $\boldsymbol\mu = (3,-5)$, $\boldsymbol\sigma = (2,1)$ (right).}
   \label{fig:4.2}
 \end{figure}
 
+\textbf{Test.} The histograms of $x$ and $y$ follow the Gaussian (figure~\ref{fig:4.2}, top). The means
+are close to 0 and the variances close to 1 (table~\ref{tab:4.2-moments}). The cloud of points $(x,y)$ is
+round, as it should be for two independent Gaussians (bottom left).
+
 \begin{table}[htbp]
   \centering
-  \caption{Sample moments of $N = 10^5$ Box--Muller pairs (seed 1); error on the mean $s/\sqrt N$. For (b)
-    the same pairs are rescaled.}
+  \caption{Mean and variance of $N = 10^5$ Box--Muller pairs (seed 1). Error on the mean: $s/\sqrt N$. For
+    (b) the same pairs are shifted and scaled.}
   \label{tab:4.2-moments}
   \begin{tabular}{llcc}
     \toprule
     case & variable & mean & variance \\
     \midrule
-    (a) $\mathcal N(0,1)$             & $x$  & $-0.0033 \pm 0.0032$ & $0.995$ \\
+    (a) $\mu = 0$, $\sigma = 1$       & $x$  & $-0.0033 \pm 0.0032$ & $0.995$ \\
                                       & $y$  & $+0.0072 \pm 0.0032$ & $1.004$ \\
     (b) $\mu = 3$, $\sigma = 2$       & $x'$ & $2.9934 \pm 0.0063$  & $3.981$ \\
                                       & $y'$ & $3.0145 \pm 0.0063$  & $4.014$ \\
@@ -55,23 +59,14 @@ numbers.
   \end{tabular}
 \end{table}
 
-Both coordinates follow the standard normal density (figure~\ref{fig:4.2}, top), with means compatible
-with 0 and variances compatible with 1 within the relative error $\sqrt{2/N} = 0.45\,\%$
-(table~\ref{tab:4.2-moments}); the mean of $y$ is 2.2 standard errors from zero, an ordinary fluctuation.
-The $(x,y)$ cloud is circularly symmetric, and $\rho_{xy} = -0.0016$ is compatible with
-$0 \pm 1/\sqrt N = 0 \pm 0.0032$. A zero correlation alone does not prove independence; the factorisation does.
-
 \subsection{Mean $\mu$ and variance $\sigma^2$}
 
-The output is rescaled, $x' = \mu + \sigma x$ and $y' = \mu + \sigma y$. Then $\avg{x'} = \mu$,
-$\mathrm{Var}(x') = \sigma^2$, and the change of variables keeps the Gaussian shape,
-$\frac{1}{\sqrt{2\pi\sigma^2}} e^{-(x'-\mu)^2/2\sigma^2}$.
+No new algorithm is needed. If $x$ is Gaussian with mean 0 and variance 1, then $x' = \mu + \sigma x$ is
+Gaussian with mean $\mu$ and variance $\sigma^2$. We just shift and scale the output of (a).
 
-\kulbox[5pt]{Box--Muller: $r = \sqrt{-2\ln(1-u_1)}$, $\theta = 2\pi u_2$, then $x = \mu + \sigma r\cos\theta$ and
-$y = \mu + \sigma r\sin\theta$ are two independent $\mathcal N(\mu,\sigma^2)$ numbers.}
+\kulbox[5pt]{Box--Muller: $r = \sqrt{-2\ln(1-u_1)}$, $\theta = 2\pi u_2$; then $x = \mu + \sigma r\cos\theta$ and
+$y = \mu + \sigma r\sin\theta$ are two independent Gaussian numbers with mean $\mu$ and variance $\sigma^2$.}
 
-Tests with $\mu = 3$, $\sigma = 2$ for both coordinates and with $\boldsymbol\mu = (3,-5)$,
-$\boldsymbol\sigma = (2,1)$ give the target moments (table~\ref{tab:4.2-moments}); being the same pairs as
-in (a), they have the same relative deviations. With a different $\sigma$ per axis the cloud becomes an
-ellipse elongated along $x$ (figure~\ref{fig:4.2}, bottom right).
-
+With $\mu = 3$, $\sigma = 2$, and with a different $\mu$ and $\sigma$ per axis, the measured means and
+variances match the targets (table~\ref{tab:4.2-moments}). With $\sigma_x = 2$ and $\sigma_y = 1$ the cloud
+becomes an ellipse, stretched along $x$ (figure~\ref{fig:4.2}, bottom right).

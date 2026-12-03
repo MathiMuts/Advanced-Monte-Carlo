@@ -3,57 +3,79 @@
 % Figures:            \includegraphics{4.03-mc-integration-1/figures/<name>}
 \exercise{3}{Monte Carlo integration (I)}
 
-The integral to estimate is
+We estimate the integral
 \begin{equation}
-  \mathcal I = \int_{\mathbb R^3} e^{-r^2/2}\,(x+y+z)^2\,dx\,dy\,dz, \qquad r^2 = x^2+y^2+z^2 .
+  \mathcal I = \int_{\mathbb R^3} e^{-r^2/2}\,(x+y+z)^2\,dx\,dy\,dz, \qquad r^2 = x^2+y^2+z^2 ,
 \end{equation}
-The Gaussian factor serves as the sampling density (importance sampling) and $(x+y+z)^2$ as the function
-to average \cite{Carlon2025}. All runs use seed~1; the Gaussian numbers come from \texttt{scipy.stats.norm.rvs}.
+with random points \cite{Carlon2025}. All runs use seed~1.
+
+\textbf{Importance sampling.} Any integral can be written as an average over a probability density $W$:
+\begin{equation}
+  \int f(\mathbf r)\,d\mathbf r = \int \frac{f(\mathbf r)}{W(\mathbf r)}\,W(\mathbf r)\,d\mathbf r
+  \approx \frac1N\sum_{i=1}^N \frac{f(\mathbf r_i)}{W(\mathbf r_i)} ,
+  \label{eq:4.3-is}
+\end{equation}
+with the points $\mathbf r_i$ drawn from $W$. The error goes down as $1/\sqrt N$. It is small when $f/W$ is
+nearly constant, so $W$ should look like the integrand. Here the Gaussian factor is a natural choice.
 
 \subsection{Analytical value}
 
-In $(x+y+z)^2 = x^2+y^2+z^2 + 2(xy+yz+zx)$ every cross term is odd in a coordinate and integrates to zero.
-Each square gives $\int x^2 e^{-x^2/2}dx \cdot \big(\int e^{-y^2/2}dy\big)^2 = \sqrt{2\pi}\cdot 2\pi$, so
-$\mathcal I = 3\,(2\pi)^{3/2} = 6\sqrt2\,\pi^{3/2} = 47.249$, confirmed with \texttt{sympy}.
+Expand $(x+y+z)^2 = x^2+y^2+z^2 + 2(xy+yz+zx)$. The cross terms like $xy$ are odd and integrate to zero.
+Each square gives $\int x^2 e^{-x^2/2}dx \cdot \big(\int e^{-y^2/2}dy\big)^2 = \sqrt{2\pi}\cdot 2\pi$. So
+\begin{equation}
+  \mathcal I = 3\,(2\pi)^{3/2} = 47.249 .
+\end{equation}
 
 \subsection{Estimate with Gaussian random numbers}
 
-With $w(\mathbf r) = (2\pi)^{-3/2}e^{-r^2/2}$, the density of three independent $\mathcal N(0,1)$ numbers,
+Three independent Gaussian numbers $(x,y,z)$ have density $w(\mathbf r) = (2\pi)^{-3/2}e^{-r^2/2}$. With
+$W = w$ in Eq.~\eqref{eq:4.3-is},
 \begin{equation}
-  \mathcal I = (2\pi)^{3/2}\,\avg{f}_w \approx \mathcal I_N = \frac{(2\pi)^{3/2}}{N}\sum_{i=1}^{N} f(\mathbf r_i),
-  \qquad f = (x+y+z)^2 ,
+  \mathcal I \approx \mathcal I_N = \frac{(2\pi)^{3/2}}{N}\sum_{i=1}^{N} (x_i+y_i+z_i)^2 .
 \end{equation}
-with independent $\mathbf r_i$ from $w$ and standard error $(2\pi)^{3/2}s_f/\sqrt N$.
+The factor $(2\pi)^{3/2}$ is needed because $w$ is normalised and $e^{-r^2/2}$ is not. The error is
+$(2\pi)^{3/2}s/\sqrt N$, with $s$ the standard deviation of the values $(x_i+y_i+z_i)^2$.
 
-\kulbox[5pt]{With $N = 10^6$ Gaussian points: $\mathcal I_N = 47.241 \pm 0.067$, compared with the exact
-$\mathcal I = 47.249$, a deviation of $-0.12$ standard errors.}
+\kulbox[5pt]{With $N = 10^6$ Gaussian points: $\mathcal I_N = 47.241 \pm 0.067$, against the exact
+$\mathcal I = 47.249$.}
 
 \subsection{Variance of the estimate}
 
-The central limit theorem predicts $\sigma^2(\mathcal I_N) = (2\pi)^3\,\mathrm{Var}_w(f)/N$. Since
-$s = x+y+z \sim \mathcal N(0,3)$, $s^2/3$ is $\chi^2_1$ with variance 2, so $\mathrm{Var}(f) = 18$ and
-$\sigma^2(\mathcal I_N) = 18\,(2\pi)^3/N = 4465/N$. We repeat the estimate $M = 1000$ times for 13 values of
-$N$ from 10 to $10^5$; each sample variance has a relative error $\sqrt{2/(M-1)} = 4.5\,\%$. A weighted fit
-of $\ln\sigma^2$ against $\ln N$ (figure~\ref{fig:4.3}, left) gives
+\textbf{Prediction.} $\mathcal I_N$ is an average of $N$ independent values, so its variance is
+$(2\pi)^3\,\mathrm{Var}(f)/N$. Here $\mathrm{Var}(f) = 18$ (computed from the Gaussian moments), so
+\begin{equation}
+  \sigma^2(\mathcal I_N) = \frac{18\,(2\pi)^3}{N} = \frac{4465}{N} .
+\end{equation}
+
+\textbf{Measurement.} For each of 13 values of $N$ between 10 and $10^5$ we repeat the estimate 1000 times
+and compute the variance of the 1000 results. A fit (figure~\ref{fig:4.3-var}) gives
 \begin{equation}
   \sigma^2(\mathcal I_N) = 4441\,N^{-1.000 \pm 0.004},
 \end{equation}
-in agreement with the exponent $-1$ and the prefactor 4465; $N\sigma^2$ lies between 4067 and 4750 for all
-$N$, each $\pm 200$. Only the spread of the mean decreases with $N$, not that of the single values
-$f(\mathbf r_i)$. The error $\sigma_f/\sqrt N$ does not depend on the dimension: the problem enters only
-through $\sigma_f$, which depends on the chosen density.
+in agreement with the prediction. So the error decreases as $1/\sqrt N$: one extra correct digit costs 100
+times more points.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.69\linewidth]{4.03-mc-integration-1/figures/mc_variance}
+  \caption{Variance of $\mathcal I_N$ over $M = 1000$ independent runs per $N$ (error bars
+    $\sigma^2\sqrt{2/(M-1)}$), with a power-law fit and the prediction $18\,(2\pi)^3/N$ (dashed). Seed 1.}
+  \label{fig:4.3-var}
+\end{figure}
 
 \subsection{Why the two factors cannot be swapped}
 
-A sampling density must be non-negative \emph{and} normalisable, and
-$\int_{\mathbb R^3}(x+y+z)^2\,d^3r = \infty$. On a box $[-L,L]^3$ the normalisation
-$Z = (2L)^3L^2 \propto L^5$ is finite, and $\mathcal I_{\text{box}} = \avg{g}_p$ with $p = (x+y+z)^2/Z$ and
-$g = Ze^{-r^2/2}$. We sample $p$ by hit-and-miss (acceptance $(x+y+z)^2/(3L)^2$), $10^6$ points per box.
+A sampling density must be positive \emph{and} have a finite integral. $(x+y+z)^2$ is positive, but its
+integral over all of $\mathbb R^3$ is infinite. So it is not a probability density, and the swap is
+impossible.
+
+To see what goes wrong, we try it anyway in a finite box $[-L,L]^3$. There we sample points with density
+$\propto (x+y+z)^2$ (by hit-and-miss, problem~4.1) and average $e^{-r^2/2}$ times the normalisation.
 
 \begin{table}[htbp]
   \centering
-  \caption{Swapped roles on $[-L,L]^3$: box integral and relative spread of $g$ per point, $10^6$ points
-    per $L$ (seed 1). The Gaussian density on $\mathbb R^3$ has $\sigma_f/\avg f = \sqrt{18}/3 = 1.41$.}
+  \caption{Swapped roles on $[-L,L]^3$: estimate of the integral and relative spread per point,
+    $10^6$ points per $L$ (seed 1). For comparison, the Gaussian sampling of (b) has a relative spread 1.41.}
   \label{tab:4.3-swapped}
   \begin{tabular}{rccccccccc}
     \toprule
@@ -61,25 +83,22 @@ $g = Ze^{-r^2/2}$. We sample $p$ by hit-and-miss (acceptance $(x+y+z)^2/(3L)^2$)
     \midrule
     $\mathcal I_{\text{box}}$ & 4.376 & 16.94 & 31.79 & 45.68 & 47.47 & 47.15 & 46.4 & 42.4 & 44.8 \\
     error                     & 0.001 & 0.01  & 0.03  & 0.12  & 0.26  & 0.72  & 1.4  & 3.5  & 7.4 \\
-    $\sigma_g/\avg g$         & 0.24  & 0.55  & 1.00  & 2.61  & 5.44  & 15.4  & 30.2 & 81.4 & 166 \\
+    relative spread           & 0.24  & 0.55  & 1.00  & 2.61  & 5.44  & 15.4  & 30.2 & 81.4 & 166 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-A small box is precise but biased, because it cuts off part of the Gaussian; a large box contains the
-whole Gaussian but is noisy (table~\ref{tab:4.3-swapped}, figure~\ref{fig:4.3}). The relative spread
-grows as $L^{5/2}$ (doubling $L$ multiplies it by about $5.7$), and $L \to \infty$ does not exist. The
-density $\propto (x+y+z)^2$ puts most points at large $|x+y+z|$, where $e^{-r^2/2}$ is practically zero.
-A good importance-sampling density follows the integrand, so that their ratio is nearly constant;
-$e^{-r^2/2}$ does this, $(x+y+z)^2$ does the opposite.
+\textbf{Result.} Table~\ref{tab:4.3-swapped} and figure~\ref{fig:4.3-swap} show a trade-off. A small box
+gives a precise but wrong answer, because it cuts off part of the Gaussian. A large box contains the whole
+Gaussian, but the error grows fast with $L$. The reason: $(x+y+z)^2$ puts most points far from the origin,
+where $e^{-r^2/2}$ is almost zero. Only the few points near the origin contribute. A good sampling density
+follows the integrand; this one does the opposite.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.36\linewidth]{4.03-mc-integration-1/figures/mc_variance}\hfill
-  \includegraphics[width=0.6\linewidth]{4.03-mc-integration-1/figures/mc_swapped}
-  \caption{Seed 1. Left: variance of $\mathcal I_N$ over $M = 1000$ runs per $N$, error bars
-    $\sigma^2\sqrt{2/(M-1)}$, with the weighted power-law fit and the prediction $18\,(2\pi)^3/N$ (dashed).
-    Middle and right: swapped roles, density $\propto(x+y+z)^2$ on $[-L,L]^3$, $10^6$ points per box: box
-    integral against $L$ with the exact $\mathcal I$, and relative spread per point against the Gaussian density.}
-  \label{fig:4.3}
+  \includegraphics[width=\linewidth]{4.03-mc-integration-1/figures/mc_swapped}
+  \caption{Swapped roles: density $\propto(x+y+z)^2$ on $[-L,L]^3$ by hit-and-miss, $10^6$ points per box,
+    seed 1. Left: estimate against $L$, with the exact $\mathcal I$. Right: relative spread per point,
+    against 1.41 for the Gaussian sampling.}
+  \label{fig:4.3-swap}
 \end{figure}

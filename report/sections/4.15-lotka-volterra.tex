@@ -3,61 +3,66 @@
 % Figures:            \includegraphics{4.15-lotka-volterra/figures/<name>}
 \exercise{15}{Lotka--Volterra model}
 
-Prey $Y_1$ and predators $Y_2$ react as $Y_1 \xrightarrow{k_1} 2Y_1$, $Y_1 + Y_2 \xrightarrow{k_2} 2Y_2$ and
-$Y_2 \xrightarrow{k_3} \emptyset$, with $k_1 = 1$, $k_2 = 0.005$, $k_3 = 0.6$ and the start
-$(X_1, X_2) = (100, 20)$. The Gillespie propensities are $a_1 = k_1X_1$, $a_2 = k_2X_1X_2$ and
-$a_3 = k_3X_2$ \cite{Gillespie1977}. All runs use seed~1.
-
-The rate equations \cite{Carlon2025} and their conserved quantity are
+The Lotka--Volterra model describes prey $Y_1$ and predators $Y_2$ \cite{Carlon2025}. Prey reproduce,
+predators reproduce by eating prey, and predators die:
 \begin{equation}
-  \dot X_1 = k_1X_1 - k_2X_1X_2, \quad \dot X_2 = k_2X_1X_2 - k_3X_2, \qquad
-  V = k_2X_1 - k_3\ln X_1 + k_2X_2 - k_1\ln X_2 .
+  Y_1 \xrightarrow{k_1} 2Y_1, \qquad Y_1 + Y_2 \xrightarrow{k_2} 2Y_2, \qquad Y_2 \xrightarrow{k_3} \emptyset ,
 \end{equation}
-The fixed points are $(0,0)$ and $(k_3/k_2, k_1/k_2) = (120, 200)$. Dividing $\dot X_1/X_1$ by
-$\dot X_2/X_2$ and integrating shows that $V$ is conserved, so every orbit is closed and its size is fixed by the start. A numerical solution
-(\texttt{solve\_ivp}, tolerance $10^{-10}$) keeps $V$ constant to $3\times10^{-10}$. The orbit through
-$(100, 20)$ is large, with period 10.80 (small oscillations have $2\pi/\sqrt{k_1k_3} = 8.11$), and it
-passes through $X_1 = 4.35$ and $X_2 = 19.8$.
+with $k_1 = 1$, $k_2 = 0.005$, $k_3 = 0.6$, and the start $(X_1, X_2) = (100, 20)$. Seed~1.
+
+\textbf{Gillespie rates.} The rate of each reaction is its rate constant times the number of ways it can
+happen: $a_1 = k_1X_1$, $a_2 = k_2X_1X_2$ (every prey--predator pair) and $a_3 = k_3X_2$
+\cite{Gillespie1977}. The simulation is the algorithm of problem~4.14 with three reactions: draw the waiting
+time with the total rate $a_0 = a_1 + a_2 + a_3$, and choose reaction $j$ with probability $a_j/a_0$.
+
+\textbf{Rate equations.} For large numbers, the deterministic equations are
+\begin{equation}
+  \dot X_1 = k_1X_1 - k_2X_1X_2, \qquad \dot X_2 = k_2X_1X_2 - k_3X_2 .
+\end{equation}
+Their solutions are closed orbits around the point $(k_3/k_2, k_1/k_2) = (120, 200)$: the populations
+oscillate forever. The orbit through $(100, 20)$ has a period of 10.8 and comes very close to the axis,
+down to only about 4 prey. The oscillation works as follows: many prey feed many predators, the
+predators eat the prey, then starve, and the prey recover.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.82\linewidth]{4.15-lotka-volterra/figures/lotka_volterra}
+  \includegraphics[width=\linewidth]{4.15-lotka-volterra/figures/lotka_volterra}
   \caption{Lotka--Volterra, $k_1 = 1$, $k_2 = 0.005$, $k_3 = 0.6$, start $(100, 20)$, Gillespie, seed 1.
     Top: one run in the $(X_1, X_2)$ plane and against time, with the solution of the rate equations
-    (dashed). Bottom: number of completed oscillations (winding angle$/2\pi$) and extinction times of
-    $10^4$ runs, split by the species that dies first.}
+    (dashed). Bottom: number of completed oscillations and extinction times of $10^4$ runs, split by the
+    species that dies first.}
   \label{fig:4.15}
 \end{figure}
 
 \subsection{Trajectory}
 
-The Gillespie run in figure~\ref{fig:4.15} (top) first follows the deterministic orbit, then drifts away
-from it, because nothing restores the value of $V$: noise moves the system from one orbit to another
-(a random walk in $V$). After 10\,912 events, at $t = 24.8$, the prey die out, and the predators then
-starve. In the time series the stochastic peaks fall progressively out of phase with the rate equations.
+The Gillespie run in figure~\ref{fig:4.15} (top) first follows the deterministic orbit, but then drifts away
+from it. In the deterministic model the size of the orbit never changes. In the stochastic model every
+reaction pushes the system a little, in a random direction, so the orbit slowly changes size. At $t = 24.8$
+the prey die out, and then the predators starve.
 
 \subsection{Number of oscillations}
 
-One oscillation is counted as one full turn around the fixed point: the winding angle of
-$(X_1-120, X_2-200)$ is accumulated event by event and divided by $2\pi$. Over $10^4$ runs the mean number of
-completed oscillations before $X_1 = 0$ or $X_2 = 0$ is $\avg n = 3.08 \pm 0.06$. The distribution is
-broad and roughly geometric (figure~\ref{fig:4.15}, bottom left): 34\,\% of the runs die before completing
-one turn, and the longest run completes 59.
+We count one oscillation each time the system has gone once around the point $(120, 200)$. Over $10^4$ runs
+the average number of completed oscillations before one species dies out is $\avg n = 3.08 \pm 0.06$. The
+spread is large (figure~\ref{fig:4.15}, bottom left): 34\,\% of the runs die before one full oscillation,
+while the longest run completes 59.
 
 \subsection{Which absorbing state?}
 
-\kulbox[5pt]{In $96.6 \pm 0.2\,\%$ of $10^4$ runs the prey die first, which ends in $X_1 = X_2 = 0$. In
-$3.4 \pm 0.2\,\%$ the predators die first, after which the prey grow without bound ($X_1 \to \infty$,
-$X_2 = 0$). On average a run lasts $3.08 \pm 0.06$ oscillations.}
+Once a species is gone, it cannot come back: $X_1 = 0$ and $X_2 = 0$ are \emph{absorbing}. Without prey the
+predators die; without predators the prey grow without limit. Every stochastic run ends in one of these
+two states.
 
-The asymmetry follows from the orbit: its minimum of $X_1$ is only about 4 prey, while the predators never
-drop much below 20. Each passage through the low-prey corner is a real risk of extinction.
+\kulbox[5pt]{In $96.6 \pm 0.2\,\%$ of $10^4$ runs the prey die first, which ends in $X_1 = X_2 = 0$. In
+$3.4 \pm 0.2\,\%$ the predators die first, after which the prey grow without bound.}
+
+The prey usually die first because the orbit comes down to only about 4 prey, while the predators never go
+much below 20. A small random fluctuation is enough to kill the last few prey.
 
 \subsection{Extinction times}
 
-The time until $X_1 = 0$ or $X_2 = 0$ has mean $36.3 \pm 0.5$ and median 17.3 (figure~\ref{fig:4.15},
-bottom right). The histogram has peaks spaced by about one period, because extinction almost always
-happens when the orbit passes the low-prey corner. The tail is exponential,
-$P(t_{\text{ext}} > t) \sim e^{-t/66}$. Runs in which the predators die first last longer on average
-($48 \pm 4$ against $35.9 \pm 0.5$).
-
+The time until one species dies out has mean $36.3 \pm 0.5$ and median 17.3 (figure~\ref{fig:4.15}, bottom
+right). The histogram has peaks about one period apart, because extinction almost always happens when the
+orbit passes the low-prey corner. A few runs last very long, which makes the mean much larger than the
+median.

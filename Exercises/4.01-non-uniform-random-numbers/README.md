@@ -76,6 +76,7 @@ From `code.ipynb` (seed = 1, 50 bins; inverse CDF and polar: N = 100,000; hit-an
 - **(a)** $x = -2+3u$, $x = -\log(1-u)$, $x = 2\sqrt u - 1$: histograms on top of $f$ ([`a_inverse_cdf`](figures/a_inverse_cdf.png)).
 - **(b)** Fraction kept = area under $f$ / $(M(b-a))$ ([`b_hit_and_miss`](figures/b_hit_and_miss.png)):
   linear ($M=1$): $0.5007 \pm 0.0005$, expected 0.5; second function ($M = 0.1582$, area $Z = 0.09011$): $0.5705 \pm 0.0005$, expected 0.5697. Kept (blue) vs. thrown-away (red) points: [`b_hit_and_miss_points`](figures/b_hit_and_miss_points.png).
-- **(c)** Disk: kept $0.7853 \pm 0.0004$, expected $\pi/4 = 0.7854$, so $\pi \approx 3.1410 \pm 0.0016$.
+- **(c)** Disk: kept $0.7859 \pm 0.0004$ (785 871 of $10^6$), expected $\pi/4 = 0.7854$, so $\pi \approx 3.1435 \pm 0.0016$
+  (clean run of the whole notebook; the earlier 0.7853 came from running the cells in a different order).
 - **(d)** $\theta = 2\pi v$, $r = \sqrt u$. Distances follow $2r$ for (c) and (d); the wrong $r=u$ gives a flat
   histogram and a pile-up at the centre ([`cd_disk_scatter`](figures/cd_disk_scatter.png), [`cd_radial_density`](figures/cd_radial_density.png)).

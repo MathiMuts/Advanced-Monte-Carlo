@@ -23,7 +23,13 @@ def set_plot_style():
         "font.family": "sans-serif",
         "mathtext.fontset": "dejavusans",
         "pdf.fonttype": 42,
-        "font.size": 10,
+        "font.size": 9,
+        "axes.titlesize": 9,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "legend.fontsize": 7.5,
+        "figure.titlesize": 9,
         "axes.prop_cycle": plt.cycler(color=KUL_BLUES),
         "figure.dpi": 110,
     })
@@ -83,7 +89,7 @@ def plot_variance(N, var, var_err, slope, slope_err, prefactor, var_theory, titl
     """Log-log plot of the variance of I_N vs N, with the power-law fit and the prediction var_theory / N.
     Returns the figure.
     """
-    fig, ax = plt.subplots(figsize=(6, 3.8), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(4.6, 3.0), constrained_layout=True)   # printed at 0.7 x text width
     grid = np.logspace(np.log10(N[0]), np.log10(N[-1]), 100)
     ax.errorbar(N, var, yerr=var_err, fmt="o", ms=4, color=KUL_BLUES[1], capsize=2,
                 label=r"variance of $\mathcal{I}_N$ over independent runs")
@@ -96,7 +102,7 @@ def plot_variance(N, var, var_err, slope, slope_err, prefactor, var_theory, titl
     ax.set_ylabel(r"$\sigma^2(\mathcal{I}_N)$")
     ax.legend(frameon=False, fontsize=8)
     if title is not None:
-        ax.set_title(title, fontsize=9)
+        ax.set_title(title, fontsize=8)
     return fig
 
 
@@ -139,7 +145,7 @@ def plot_swapped(L, I_box, I_box_err, rel_spread, I_exact, rel_gauss, title=None
     Right (log-log): relative spread per point vs L, compared with the Gaussian density.
     Returns the figure.
     """
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.8), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.9), constrained_layout=True)   # text width
 
     ax1.errorbar(L, I_box, yerr=I_box_err, fmt="o", ms=4, color=KUL_BLUES[1], capsize=2,
                  label=r"swapped estimate on $[-L, L]^3$")

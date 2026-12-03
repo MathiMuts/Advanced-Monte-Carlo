@@ -4,6 +4,7 @@
 Long functions for this exercise (samplers, simulations, analysis, plotting helpers).
 They are imported and run in code.ipynb, which keeps the data and figures.
 """
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +23,13 @@ def set_plot_style():
         "font.family": "sans-serif",
         "mathtext.fontset": "dejavusans",
         "pdf.fonttype": 42,
-        "font.size": 10,
+        "font.size": 9,
+        "axes.titlesize": 9,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "legend.fontsize": 7.5,
+        "figure.titlesize": 9,
         "axes.prop_cycle": plt.cycler(color=KUL_BLUES),
         "figure.dpi": 110,
     })
@@ -47,7 +54,7 @@ def plot_hist_xy(x, y, title=None, bins=60, mu=0.0, sigma=1.0):
 
     mu and sigma are either one number (same for x and y) or a pair (mu_x, mu_y), (sigma_x, sigma_y).
     """
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.5), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.7, 2.7), constrained_layout=True)   # 6.7 in = report text width
     mus = np.broadcast_to(np.asarray(mu, dtype=float), (2,))
     sigmas = np.broadcast_to(np.asarray(sigma, dtype=float), (2,))
     for ax, data, name, m, s in zip(axes, (x, y), ("x", "y"), mus, sigmas):
@@ -68,9 +75,10 @@ def plot_hist_xy(x, y, title=None, bins=60, mu=0.0, sigma=1.0):
 
 def plot_xy(x, y, title=None):
     """Scatter plot of the points (x, y), with an optional info line as title. Returns the figure."""
-    fig, ax = plt.subplots(figsize=(5, 5))
+    fig, ax = plt.subplots(figsize=(3.3, 3.3), constrained_layout=True)   # half the report text width
     if title is not None:
-        ax.set_title(title, fontsize=9)
+        # wrap the long info line, so it fits above a half-width figure
+        ax.set_title(textwrap.fill(title, 42, break_long_words=False), fontsize=8)
     ax.scatter(x, y, s=1, color=KUL_BLUES[0])
     ax.set_aspect("equal")
     ax.set_xlabel("$x$")

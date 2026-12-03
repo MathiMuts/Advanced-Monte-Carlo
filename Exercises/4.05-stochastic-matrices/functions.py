@@ -22,7 +22,13 @@ def set_plot_style():
         "font.family": "sans-serif",
         "mathtext.fontset": "dejavusans",
         "pdf.fonttype": 42,
-        "font.size": 10,
+        "font.size": 9,
+        "axes.titlesize": 9,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "legend.fontsize": 7.5,
+        "figure.titlesize": 9,
         "axes.prop_cycle": plt.cycler(color=KUL_BLUES),
         "figure.dpi": 110,
     })
@@ -55,7 +61,7 @@ def stationary_vector(P):
 def plot_spectrum_and_convergence(eigs, eigs_cycle, n, dist, lam2, title=None):
     """Left: eigenvalues of many random stochastic matrices and of a cyclic permutation, with the unit circle.
     Right: distance ||P^n w - pi||_1 to the stationary vector against n, with |lambda_2|^n."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.5, 3.4), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.9), constrained_layout=True)   # text width
     phi = np.linspace(0, 2 * np.pi, 300)
     ax1.plot(np.cos(phi), np.sin(phi), "k-", lw=0.8, label="unit circle")
     ax1.plot(eigs.real, eigs.imag, ".", ms=2.5, color=KUL_BLUES[0], label="random stochastic matrices")

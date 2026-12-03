@@ -22,7 +22,13 @@ def set_plot_style():
         "font.family": "sans-serif",
         "mathtext.fontset": "dejavusans",
         "pdf.fonttype": 42,
-        "font.size": 10,
+        "font.size": 9,
+        "axes.titlesize": 9,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "legend.fontsize": 7.5,
+        "figure.titlesize": 9,
         "axes.prop_cycle": plt.cycler(color=KUL_BLUES),
         "figure.dpi": 110,
     })
@@ -52,8 +58,10 @@ def save_figure(fig, name):
 # Analysis and plotting
 # =============================================================================
 
-def plot_histogram(ax, samples, f, lo, hi, bins, title):
-    """Histogram of the samples (scaled so its area is 1) with the exact density f on top."""
+def plot_histogram(ax, samples, f, lo, hi, bins, title, legend_loc="upper left", hist_label=None):
+    """Histogram of the samples (scaled so its area is 1) with the exact density f on top.
+    legend_loc=None draws no legend (used in multi-panel figures, where one legend is enough).
+    hist_label replaces the default legend entry "histogram, <n> numbers" (for narrow panels)."""
     counts, edges = np.histogram(samples, bins=bins, range=(lo, hi))
     width = edges[1] - edges[0]
     centres = (edges[:-1] + edges[1:]) / 2
@@ -65,7 +73,7 @@ def plot_histogram(ax, samples, f, lo, hi, bins, title):
     error = np.sqrt(counts) / (n * width)
 
     ax.bar(centres, height, width=width, color=KUL_BLUES[0], alpha=0.5,
-           label=f"histogram, {n:,} numbers")
+           label=hist_label if hist_label is not None else f"histogram, {n:,} numbers")
     ax.errorbar(centres, height, yerr=error, fmt="none", ecolor=KUL_BLUES[2], elinewidth=0.8)
 
     x = np.linspace(lo, hi, 1001)[1:-1]   # skip the end points (log(0) in one of the f's)
@@ -74,4 +82,6 @@ def plot_histogram(ax, samples, f, lo, hi, bins, title):
     ax.set_xlabel("$x$")
     ax.set_ylabel("probability density")
     ax.set_title(title)
-    ax.legend(frameon=False, fontsize=8)
+    if legend_loc is not None:
+        ax.set_ylim(0, 1.3 * ax.get_ylim()[1])   # free band at the top for the legend
+        ax.legend(frameon=False, fontsize=7, loc=legend_loc)

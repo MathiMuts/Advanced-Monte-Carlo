@@ -3,33 +3,37 @@
 % Figures:            \includegraphics{4.07-ising-uniform-sampling/figures/<name>}
 \exercise{7}{Ising model: uniform sampling}
 
-The 2D Ising model on an $N\times N$ lattice with periodic boundaries has
-$E = -J\sum_{\langle ij\rangle}s_is_j$ with $J = 1$, $k_B = 1$, and $2N^2$ bonds. The energy per bond
-$e = E/2N^2$ lies in $[-1,1]$. The two ground states (all $+1$ or all $-1$) have $e = -1$, and $e = +1$
-is the checkerboard configuration in which every bond is unsatisfied (it exists for even $N$). All runs
-use $N = 16$, $10^6$ configurations drawn uniformly (every spin $\pm1$ with probability $1/2$), and seed~1.
+\textbf{The model.} The 2D Ising model has spins $s_i = \pm1$ on an $N\times N$ lattice with periodic
+boundaries, and energy $E = -\sum_{\langle ij\rangle}s_is_j$, summed over the $2N^2$ pairs of neighbours.
+Equal neighbours lower the energy. At low $T$ the spins align (ordered phase); at high $T$ they are random.
+The transition is at $\Tc = 2.269$. We use the energy per bond $e = E/2N^2$, between $-1$ (all spins
+equal) and $+1$ (a checkerboard, where all neighbours are opposite).
 
-Exact reference values come from Kaufman's partition function of the finite periodic lattice
-\cite{Kaufman1949}. The code was checked against full enumeration of all $2^{16}$ states of the $4\times4$
-lattice, where both give the same $\ln Z$ to 12 digits; $\avg{e}_T = -\partial_\beta\ln Z/2N^2$.
+All runs use $N = 16$, $10^6$ random configurations (each spin $\pm1$ with probability $1/2$), and seed~1.
+Exact values come from Kaufman's formula for the partition function of the finite lattice
+\cite{Kaufman1949}.
+
+This problem tests the simplest idea: draw configurations uniformly and weight them with $e^{-E/T}$. We will
+see why this fails at low temperature.
 
 \subsection{Uniform sampling}
 
-At $\beta = 0$ the $2N^2$ bond variables $s_is_j$ are uncorrelated $\pm1$ numbers, so $\avg e = 0$ and
-$\sigma_e = 1/\sqrt{2N^2} = 0.0442$. $E$ changes in steps of 4, so $e$ takes discrete values $2/N^2$
-apart. The sample gives $\avg e = -0.00002 \pm 0.00004$ and $\sigma_e = 0.04422$, and the histogram is
-the expected Gaussian (figure~\ref{fig:4.7}, left). The lowest energy in $10^6$ samples is $e = -0.195$,
-far from the ground state.
+A random configuration is like the system at infinite temperature. Each bond $s_is_j$ is then $+1$ or $-1$
+with equal probability, so $\avg e = 0$ with spread $\sigma_e = 1/\sqrt{2N^2} = 0.0442$, and the histogram
+is a Gaussian. We find $\avg e = -0.00002 \pm 0.00004$ and $\sigma_e = 0.04422$ (figure~\ref{fig:4.7},
+left). The lowest energy in $10^6$ samples is only $e = -0.195$: almost all configurations have an energy
+close to zero, and low-energy configurations are extremely rare.
 
 \subsection{Hit-and-miss Boltzmann sampling}
 
-A uniform configuration is kept with probability $e^{-\beta(E-E_0)}$, $E_0 = -2N^2$. The expected hit
-fraction is $\avg{e^{-\beta(E-E_0)}}_{\text{uniform}} = e^{\beta E_0}Z(\beta)/2^{N^2}$.
+\textbf{Method.} This is hit-and-miss (problem~4.1) applied to configurations: keep a random configuration
+with probability $e^{-(E-E_0)/T}$, where $E_0 = -2N^2$ is the lowest possible energy. This probability is
+at most one, and the kept configurations follow the Boltzmann distribution.
 
 \begin{table}[htbp]
   \centering
-  \caption{Hit-and-miss on the $10^6$ uniform configurations, $N = 16$. Error: binomial,
-    $\sqrt{f(1-f)/10^6}$. Exact: from Kaufman's $Z$. Seed 1.}
+  \caption{Hit-and-miss on the $10^6$ uniform configurations, $N = 16$. Error: $\sqrt{f(1-f)/10^6}$. Exact:
+    from Kaufman's partition function. Seed 1.}
   \label{tab:4.7-hits}
   \begin{tabular}{rccc}
     \toprule
@@ -43,29 +47,31 @@ fraction is $\avg{e^{-\beta(E-E_0)}}_{\text{uniform}} = e^{\beta E_0}Z(\beta)/2^
   \end{tabular}
 \end{table}
 
-All measured fractions agree with the exact ones (table~\ref{tab:4.7-hits}). At $T = 10$, which is still
-far above $\Tc = 2.269$, one hit needs about $10^{21}$ configurations. At $T = 2$ the fraction is
-smaller still. Hit-and-miss is hopeless, because the weight $e^{-\beta E}$ is concentrated on an
-exponentially small part of the $2^{256}$ configurations that uniform sampling never visits.
+\textbf{Result.} The hit fractions agree with the exact values (table~\ref{tab:4.7-hits}), but they drop
+very fast. At $T = 10$, still far above $\Tc$, one hit would need about $10^{21}$ tries. The Boltzmann
+weight is concentrated on low-energy configurations, and uniform sampling almost never produces them.
 
 \subsection{Reweighting}
 
-The uniform histogram $P(E)$ is turned into $P_T(E) \propto e^{-E/T}P(E)$ (figure~\ref{fig:4.7}, right).
-The error bar comes from reweighting 20 sub-samples separately.
+\textbf{Method.} Instead of throwing configurations away, we give each one the weight $e^{-E/T}$. The
+uniform energy histogram $P(E)$ then becomes the histogram at temperature $T$:
+\begin{equation}
+  P_T(E) = \frac{e^{-E/T}P(E)}{\sum_{E'}e^{-E'/T}P(E')} , \qquad \avg{e}_T = \sum_E \frac{E}{2N^2}\,P_T(E) .
+\end{equation}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{4.07-ising-uniform-sampling/figures/uniform_and_reweighted}
-  \caption{$N = 16$, $10^6$ uniform configurations, seed 1. Left: histogram of $e$ (one bar per allowed
-    value) with the Gaussian of width $1/\sqrt2N$. Right: the same samples reweighted to $T = 10^5$,
-    $10^3$, 10 and 2; dotted lines are the exact $\avg e_T$ from Kaufman's $Z$.}
+  \caption{$N = 16$, $10^6$ uniform configurations, seed 1. Left: histogram of $e$ with the Gaussian of
+    width $1/(\sqrt2\,N)$. Right: the same samples reweighted to $T = 10^5$, $10^3$, 10 and 2; dotted lines are
+    the exact $\avg e_T$.}
   \label{fig:4.7}
 \end{figure}
 
 \begin{table}[htbp]
   \centering
   \caption{Mean energy per bond from reweighting the uniform histogram, against the exact value.
-    $n_{\text{eff}} = (\sum w)^2/\sum w^2$ is the effective number of samples with weight $w = e^{-E/T}$.}
+    $n_{\text{eff}}$ is the number of samples that really contribute (see text).}
   \label{tab:4.7-rew}
   \begin{tabular}{rccr}
     \toprule
@@ -79,11 +85,18 @@ The error bar comes from reweighting 20 sub-samples separately.
   \end{tabular}
 \end{table}
 
-Reweighting works at high temperature and still roughly at $T = 10$ (2.3 error bars off,
-table~\ref{tab:4.7-rew}). At $T = 2$ it fails completely: the distribution piles up in the lowest
-sampled bin, and only 11 effective samples carry the result. The true distribution is centred at
-$e = -0.873$, about 20 standard deviations of the uniform histogram away, where no sample exists. For
-$N = 4$ the $2^{16}$ states are few enough that uniform sampling sees every energy, and reweighting gives
-$-0.879$ against the exact $-0.878$ at $T = 2$. The method only works while the important energies are
-sampled, which fails exponentially fast with $N^2$. In problem~4.8 the Metropolis histogram at $T = 2$
-is compared with this result.
+\textbf{Result.} At high $T$ reweighting works (table~\ref{tab:4.7-rew}). At $T = 10$ the result is already
+2.3 error bars off: only 1\,\% of the samples contribute, and the error bar starts to underestimate the
+true error. At $T = 2$ it fails completely:
+it gives $-0.193$ instead of $-0.873$. The reason is visible in figure~\ref{fig:4.7}: at $T = 2$ the
+important configurations have $e \approx -0.87$, and none of the samples comes close to that. The
+reweighted histogram simply piles up at the lowest sampled energy. Only about 11 samples carry the result
+($n_{\text{eff}} = (\sum w)^2/\sum w^2$ with $w = e^{-E/T}$).
+
+\kulbox[5pt]{Uniform sampling with reweighting only works when the important energies are sampled. For
+$N = 16$ at $T = 2$ it gives $\avg e = -0.193$ instead of the exact $-0.873$. Configurations must be
+generated with the Boltzmann weight itself (problem~4.8).}
+
+The small error bar $\pm0.002$ gives no warning that the result is wrong. For a tiny $4\times4$ lattice the
+method still works ($-0.879$ against the exact $-0.878$ at $T = 2$), because there are few enough
+configurations to sample all energies.

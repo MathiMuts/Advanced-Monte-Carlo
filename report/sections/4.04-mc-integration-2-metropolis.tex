@@ -3,28 +3,44 @@
 % Figures:            \includegraphics{4.04-mc-integration-2-metropolis/figures/<name>}
 \exercise{4}{Monte Carlo integration (II)}
 
-The integral $\mathcal I$ of problem~4.3 is now computed with points from a Markov chain with stationary
-distribution $w(\mathbf r) = (2\pi)^{-3/2}e^{-r^2/2}$, built with the Metropolis algorithm \cite{Carlon2025}.
-From the current point $\mathbf r$: propose $\mathbf r' = \mathbf r + \boldsymbol\delta$, with the components of
-$\boldsymbol\delta$ independent and uniform in $[-h/2, h/2]$, and accept with $A = \min\big(1, e^{-(r'^2-r^2)/2}\big)$;
-otherwise keep $\mathbf r$, which is then counted again. The proposal is symmetric, so
-$P(\mathbf r\to\mathbf r')/P(\mathbf r'\to\mathbf r) = w(\mathbf r')/w(\mathbf r)$: detailed balance. Every point
-can be reached for any $h > 0$, so the chain is ergodic and $w$ is its unique stationary distribution. Only
-the ratio $w(\mathbf r')/w(\mathbf r)$ enters, so the normalisation of $w$ is not needed. Seed~1, one
-generator used in order through the notebook.
+We compute the integral $\mathcal I$ of problem~4.3 again, but now the points come from a Markov chain made
+with the Metropolis algorithm \cite{Carlon2025}. The chain samples $w(\mathbf r) = (2\pi)^{-3/2}e^{-r^2/2}$.
+Seed~1.
+
+\textbf{The Metropolis algorithm.} The chain is a random walk $\mathbf r_0 \to \mathbf r_1 \to \dots$. From
+the current point $\mathbf r$:
+\begin{enumerate}
+  \item propose $\mathbf r' = \mathbf r + \boldsymbol\delta$, with each component of $\boldsymbol\delta$
+    uniform in $[-h/2, h/2]$;
+  \item accept the move with probability $A = \min\big(1, w(\mathbf r')/w(\mathbf r)\big)$;
+  \item if the move is rejected, stay at $\mathbf r$ and count $\mathbf r$ \emph{again} in the averages.
+\end{enumerate}
+Moves to a higher $w$ are always accepted; moves to a lower $w$ only sometimes. As a result, the chain
+spends more time where $w$ is large, and in the long run the points are distributed according to $w$
+(this follows from detailed balance, problem~4.6). Only the ratio $w(\mathbf r')/w(\mathbf r)$ is needed,
+so the normalisation of $w$ does not matter.
 
 \subsection{Trajectories and equilibrium distribution}
 
-With $h = 1$ (acceptance 0.81) the chain from the origin fills the Gaussian blob $|x|,|y| \lesssim 3$, and
-the chain from $(10,10,10)$ walks to the origin in a few hundred steps (figure~\ref{fig:4.4-traj}, left).
-With $h = 0.1$ (acceptance 0.94--0.99) it performs a slow random walk: from the origin it explores only part
-of the blob, and from $(10,10,10)$ it only just reaches the centre after $10^4$ steps.
+Figure~\ref{fig:4.4-traj} shows chains of $10^4$ steps. With $h = 1$ (81\,\% accepted) the chain from the
+origin quickly fills the Gaussian blob, and the chain from $(10,10,10)$ walks to the origin in a few hundred
+steps. With $h = 0.1$ (94--99\,\% accepted) the chain moves very slowly: it explores only part of the blob,
+and from $(10,10,10)$ it barely reaches the centre. A high acceptance is not good in itself: the steps are
+accepted because they are tiny.
 
-For the stationary distribution we run $10^6$ steps from the origin after discarding $2\times10^4$
-(well above the $N_{\text{eq}}$ of the third subsection). The histograms follow the exact marginals
-$e^{-x^2/2}/\sqrt{2\pi}$ and the Maxwell density $\sqrt{2/\pi}\,r^2e^{-r^2/2}$ (figure~\ref{fig:4.4-hist}).
-For $h = 1$, $\avg{x^2}, \avg{y^2}, \avg{z^2} = 1.002, 1.000, 1.001$ (exact 1); for $h = 0.1$ they are
-$1.023, 0.964, 1.025$ and the histograms are noisier: the same number of points, but far fewer independent ones.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\linewidth]{4.04-mc-integration-2-metropolis/figures/trajectories}
+  \caption{$(x,y)$ projection of Metropolis chains of $10^4$ steps from $(0,0,0)$ (top) and $(10,10,10)$
+    (bottom), with step size $h = 1$ (left) and $h = 0.1$ (right); acceptance 0.81, 0.99, 0.81 and 0.94.
+    Seed 1.}
+  \label{fig:4.4-traj}
+\end{figure}
+
+For the distribution we run $10^6$ steps from the origin, after throwing away the first $2\times10^4$.
+The histograms of $x$, $y$, $z$ and $r = |\mathbf r|$ follow the exact densities
+(figure~\ref{fig:4.4-hist}). For $h = 0.1$ they are noisier: the same number of points, but the points are
+strongly correlated.
 
 \begin{figure}[htbp]
   \centering
@@ -35,88 +51,107 @@ $1.023, 0.964, 1.025$ and the histograms are noisier: the same number of points,
 \end{figure}
 
 \subsection{Estimate of the integral}
+\label{sec:4.4-blocking}
 
-$\mathcal I = (2\pi)^{3/2}\avg{f}_w$ with $f = (x+y+z)^2$, now averaged over the chain. Successive points are
-correlated, so $s_f/\sqrt N$ is too small. With blocking, the chain is cut into blocks of $B$ steps and the
-spread of the block means gives the error, which stops growing once $B$ is much longer than the correlation
-time (figure~\ref{fig:4.4-traj}, right). The error at $B = 8192$ defines $\tau_{\text{int}}$ through
-$\sigma_{\text{block}}^2 = 2\tau_{\text{int}}\,s_f^2/N$.
+The estimate is $\mathcal I \approx (2\pi)^{3/2}$ times the average of $(x+y+z)^2$ over the chain. The
+average is correct, but the usual error $s/\sqrt N$ is too small, because neighbouring points of the chain
+are almost the same.
+
+\textbf{Autocorrelation time.} $\tau_{\text{int}}$ is roughly the number of steps the chain needs to
+``forget'' where it was. $N$ correlated points are worth only about $N/2\tau_{\text{int}}$ independent
+points, so
+\begin{equation}
+  \text{error} = s\,\sqrt{\frac{2\tau_{\text{int}}}{N}} .
+  \label{eq:4.4-tauint}
+\end{equation}
+For independent points $\tau_{\text{int}} = 1/2$ and this is the usual $s/\sqrt N$.
+
+\textbf{Blocking.} To find the error in practice, we cut the chain into blocks of $B$ steps and take the
+average of each block. If the blocks are much longer than $\tau_{\text{int}}$, the block averages are
+nearly independent, and $s/\sqrt{\text{number of blocks}}$ of the block averages is a correct error. As $B$
+grows, the error first increases and then stays constant (figure~\ref{fig:4.4-block}). The value on this
+plateau is the error bar. We use $B = 8192$. For $h = 1$ the plateau is reached from $B \approx 100$ on. For
+$h = 0.1$ it is only reached around $B \approx 4000$, so at $B = 8192$ there are only about 120 blocks. The
+error for $h = 0.1$, and its $\tau_{\text{int}}$, are therefore only known to about 15\,\%, and should be read as
+a lower bound. This is also why the $h = 0.1$ chain of $5\times10^5$ steps in table~\ref{tab:4.4-hscan} gives a
+different $\tau_{\text{int}}$ (1041 instead of 770).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.69\linewidth]{4.04-mc-integration-2-metropolis/figures/blocking}
+  \caption{Blocking analysis of the $10^6$-step chains of figure~\ref{fig:4.4-hist}: error of the
+    estimate against block size $B$, for $h = 1$ and $h = 0.1$; dashed: the naive error $s/\sqrt N$. Seed 1.}
+  \label{fig:4.4-block}
+\end{figure}
 
 \begin{table}[htbp]
   \centering
   \caption{Estimates of $\mathcal I$ with $N = 10^6$ points. Metropolis: chains from the origin after
     $2\times10^4$ discarded steps, error from blocking with $B = 8192$. Seed 1.}
   \label{tab:4.4-integral}
-  \begin{tabular}{lcccc}
+  \begin{tabular}{lccc}
     \toprule
-    method & $\mathcal I$ & naive error & $\tau_{\text{int}}$ (steps) & deviation \\
+    method & $\mathcal I$ & naive error & $\tau_{\text{int}}$ (steps) \\
     \midrule
-    exact                       & $47.249$           & --    & --          & -- \\
-    Gaussian sampling (4.3)     & $47.241 \pm 0.067$ & 0.067 & $1/2$       & $-0.1\sigma$ \\
-    Metropolis, $h = 1$         & $47.64 \pm 0.42$   & 0.067 & $19 \pm 2$   & $+0.9\sigma$ \\
-    Metropolis, $h = 0.1$       & $43.5 \pm 2.3$     & 0.059 & $770 \pm 100$ & $-1.6\sigma$ \\
+    exact                       & $47.249$           & --    & -- \\
+    Gaussian sampling (4.3)     & $47.241 \pm 0.067$ & 0.067 & $1/2$ \\
+    Metropolis, $h = 1$         & $47.64 \pm 0.42$   & 0.067 & $19 \pm 2$ \\
+    Metropolis, $h = 0.1$       & $43.5 \pm 2.3$     & 0.059 & $770 \pm 100$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \kulbox[5pt]{Metropolis with $N = 10^6$ steps gives $\mathcal I = 47.64 \pm 0.42$ ($h = 1$) and
-$43.5 \pm 2.3$ ($h = 0.1$), both compatible with the exact $47.249$. The error is $\sqrt{2\tau_{\text{int}}}$
-times that of direct Gaussian sampling: 6 times larger for $h = 1$ and 40 times for $h = 0.1$.}
+$43.5 \pm 2.3$ ($h = 0.1$), both compatible with the exact $47.249$. The errors are 6 and 35 times larger
+than with direct Gaussian sampling, because the points are correlated.}
 
-The naive errors are about those of Gaussian sampling, because the points have the right distribution, but
-they ignore the correlations. For $h = 0.1$ the blocking curve has not fully levelled off at $B = 8192$
-(only about $N/2\tau_{\text{int}} \approx 600$ independent points), so that error bar is a slight underestimate.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.47\linewidth]{4.04-mc-integration-2-metropolis/figures/trajectories}\hfill
-  \includegraphics[width=0.5\linewidth]{4.04-mc-integration-2-metropolis/figures/blocking}
-  \caption{Seed 1. Left: $(x,y)$ projection of chains of $10^4$ steps from $(0,0,0)$ (top) and
-    $(10,10,10)$ (bottom), with $h = 1$ (left) and $h = 0.1$ (right); acceptance 0.81, 0.99, 0.81 and 0.94.
-    Right: blocking analysis of the $10^6$-step chains of figure~\ref{fig:4.4-hist}, standard error of
-    $\mathcal I_{\text{MC}}$ against block size $B$; dashed: the naive error $s_f/\sqrt N$.}
-  \label{fig:4.4-traj}
-\end{figure}
+The naive errors in table~\ref{tab:4.4-integral} are much too small. Using them would claim a precision
+6 or 40 times too good.
 
 \subsection{Equilibration time}
+\label{sec:4.4-eq}
 
-From $(10,10,10)$, $r^2 = 300$ relaxes to $\avg{r^2} = 3$. We average $r^2(t)$ over 100 chains of
-$2\times10^4$ steps; in equilibrium $r^2 \sim \chi^2_3$ has variance 6, so the average fluctuates by
-$\sqrt{6/100} = 0.24$, and $N_{\text{eq}}$ is the first step at which it drops below $3 + 2\sqrt{6/100} = 3.49$
-(figure~\ref{fig:4.4-eq}, top). For small $h$, a uniform step has variance $h^2/12$ per component and to first
-order a mean displacement $\frac{h^2}{24}\nabla\ln w = -\frac{h^2}{24}\mathbf r$, so
-$\avg{r^2} - 3 \approx 297\,e^{-h^2t/12}$ and
-\begin{equation}
-  N_{\text{eq}} \approx \frac{12}{h^2}\ln\frac{297}{0.49} \propto \frac{1}{h^2} .
-\end{equation}
-The measured values are $N_{\text{eq}} = 205$ for $h = 1$ (estimate 77) and $8485$ for $h = 0.1$ (estimate
-7689). The estimate works for $h = 0.1$. For $h = 1$ it is too optimistic: far from the origin
-$r'^2 - r^2 \approx 2\,\mathbf r\cdot\boldsymbol\delta$ is large, so nearly every outward step is rejected
-and every inward step accepted, and the chain moves inward at a roughly constant speed of about 0.1 per
-step ($r$ from 17.3 to about 3 in some 150 steps) instead of exponentially. The $2\times10^4$ discarded
-steps elsewhere are well above both values.
+A chain that starts far away, at $(10,10,10)$, first has to walk to the region where $w$ is large. These
+first steps do not follow $w$ and must be thrown away. We follow $r^2$, which starts at 300 and settles
+around its average value 3. We average $r^2(t)$ over 100 chains, and call $N_{\text{eq}}$ the first step
+where this average is close to 3, below 3.49 (figure~\ref{fig:4.4-eq}).
+
+We find $N_{\text{eq}} = 205$ steps for $h = 1$ and $8485$ steps for $h = 0.1$. Ten times smaller steps
+make equilibration 41 times slower. Two limits bound this ratio. Far from the centre, $w$ falls steeply.
+With $h = 1$ almost every outward step is then rejected, so the chain walks straight in and moves a distance
+$\propto h$ per step (a factor 10). With $h = 0.1$ the steps are too small to feel the slope much, and the
+chain drifts in like a slow random walk, with a distance $\propto h^2$ per step (a factor 100). The measured
+factor lies between the two. In all other runs we throw away
+$2\times10^4$ steps, more than both values.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.78\linewidth]{4.04-mc-integration-2-metropolis/figures/equilibration}\\[2pt]
-  \includegraphics[width=0.78\linewidth]{4.04-mc-integration-2-metropolis/figures/h_scan}
-  \caption{Seed 1. Top: relaxation of $r^2(t)$ from $(10,10,10)$ for $h = 1$ and $h = 0.1$, one chain and the
-    average over 100 chains of $2\times10^4$ steps; dashed: $N_{\text{eq}}$, where the average first drops below
-    $3.49$. Bottom: acceptance rate and $\tau_{\text{int}}$ of $(x+y+z)^2$ against $h$, $5\times10^5$ steps
-    per $h$, blocks of 8192 steps; dashed: $\tau_{\text{int}} = 1/2$ for independent Gaussian points.}
+  \includegraphics[width=\linewidth]{4.04-mc-integration-2-metropolis/figures/equilibration}
+  \caption{Relaxation of $r^2(t)$ from $(10,10,10)$ for $h = 1$ and $h = 0.1$: one chain and the average over
+    100 chains of $2\times10^4$ steps; dashed: $N_{\text{eq}}$, where the average first drops below $3.49$.
+    Seed 1.}
   \label{fig:4.4-eq}
 \end{figure}
 
 \subsection{Gaussian sampling or Metropolis?}
 
-The step size $h$ sets a trade-off (table~\ref{tab:4.4-hscan}, figure~\ref{fig:4.4-eq}, bottom). For small
-$h$ almost every proposal is accepted, but the chain diffuses with tiny steps, $\tau_{\text{int}} \propto 1/h^2$.
-For large $h$ the proposals land far in the tails and are rejected. The optimum, $h \approx 2$--$5$ with
-acceptance 0.25--0.6, has $\tau_{\text{int}} \approx 5$ steps.
+\textbf{Choice of $h$.} Table~\ref{tab:4.4-hscan} and figure~\ref{fig:4.4-hscan} show a trade-off. For
+small $h$ almost every step is accepted, but the steps are tiny, so $\tau_{\text{int}}$ is large. For large
+$h$ almost every step is rejected, and the chain stays where it is. The best values, $h \approx 2$--5,
+accept about 25--65\,\% of the moves and have $\tau_{\text{int}} \approx 5$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{4.04-mc-integration-2-metropolis/figures/h_scan}
+  \caption{Acceptance rate (left) and $\tau_{\text{int}}$ of $(x+y+z)^2$ (right) against the step size $h$,
+    from $5\times10^5$ steps per $h$ after $2\times10^4$ discarded steps, blocks of 8192 steps; dashed:
+    $\tau_{\text{int}} = 1/2$ for independent Gaussian points. Seed 1.}
+  \label{fig:4.4-hscan}
+\end{figure}
 
 \begin{table}[htbp]
   \centering
-  \caption{Acceptance rate and $\tau_{\text{int}}$ of $f = (x+y+z)^2$ against $h$, from $5\times10^5$
+  \caption{Acceptance rate and $\tau_{\text{int}}$ of $(x+y+z)^2$ against $h$, from $5\times10^5$
     steps per $h$ after $2\times10^4$ discarded steps, blocks of 8192 steps. Seed 1.}
   \label{tab:4.4-hscan}
   \begin{tabular}{lccccccccc}
@@ -129,10 +164,7 @@ acceptance 0.25--0.6, has $\tau_{\text{int}} \approx 5$ steps.
   \end{tabular}
 \end{table}
 
-For this integral direct Gaussian sampling is clearly better. Even at the best $h$ a chain of $N$ steps is
-worth only $N/(2\tau_{\text{int}}) \approx N/10$ independent points, while one Metropolis step (four uniform
-numbers and an exponential) costs about as much as three Gaussian numbers. Gaussian sampling is thus at
-least ten times cheaper for the same error, and needs no equilibration and no blocking. Metropolis is the
-method of choice when $w$ cannot be sampled directly, for instance for many coupled variables as in the Ising
-model, or when its normalisation is unknown.
-
+\textbf{Verdict.} For this integral, direct Gaussian sampling is better. Even at the best $h$, $N$
+Metropolis steps are worth only about $N/10$ independent points, and the chain also needs equilibration
+and blocking. Metropolis is useful when $w$ cannot be sampled directly, as for the Ising model, where the
+spins are coupled and the normalisation (the partition function) is unknown.

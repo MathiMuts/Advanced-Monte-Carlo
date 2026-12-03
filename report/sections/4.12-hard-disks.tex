@@ -3,66 +3,77 @@
 % Figures:            \includegraphics{4.12-hard-disks/figures/<name>}
 \exercise{12}{Hard disks}
 
-Disks of radius $R = 2$ in a periodic $L\times L$ box, $L = 100$, interact only by excluded volume. A
-Metropolis move shifts a random disk by $\Delta_\alpha = (2u-1)q$ and is accepted if the disk overlaps
-no other one ($\Delta E = 0$), and rejected otherwise ($\Delta E = \infty$) \cite{Carlon2025}. Positions are
-wrapped with $x - L\lfloor x/L\rfloor$ and distances use the minimum image. There is no temperature: every
-allowed configuration has the same weight, and only the packing fraction $\eta = N\pi R^2/L^2$ matters.
-Runs start on a square lattice (random insertion fails at high $\eta$), and $5000$ sweeps are discarded.
+We simulate disks of radius $R = 2$ in a periodic box of size $L = 100$. Disks may not overlap; apart from
+that they do not interact \cite{Carlon2025}. So every allowed configuration has the same probability, and
+the only parameter is the packing fraction $\eta = N\pi R^2/L^2$, the fraction of the box covered by disks.
+Seed~1.
+
+\textbf{Algorithm.} Pick a random disk and move it by a random step, uniform in $[-q, q]$ in $x$ and in $y$.
+Accept the move if the disk does not overlap any other disk; otherwise reject it. This is the Metropolis
+rule with $\Delta E = 0$ (accept) or $\Delta E = \infty$ (reject). Because of the periodic box, distances are
+measured to the nearest copy of each disk.
+
+\textbf{Start.} Placing disks at random fails at high density, because there is no room left. The runs
+therefore start from a square lattice, and the first 5000 sweeps are thrown away.
 
 \subsection{Maximal packing fraction}
 
-The densest packing in 2D is the triangular lattice, with every disk touching six others. Its unit cell
-is a rhombus of side $2R$ and angle $60^\circ$, with area $2\sqrt3R^2$, and it holds one disk, so
+The densest packing in 2D is the triangular (hexagonal) lattice, where each disk touches six others. One
+disk occupies a rhombus of side $2R$ and angle $60^\circ$, with area $2\sqrt3R^2$. So
 \begin{equation}
-  \eta_{\max} = \frac{\pi R^2}{2\sqrt3R^2} = \frac{\pi}{2\sqrt3} = 0.9069 ,
+  \eta_{\max} = \frac{\pi R^2}{2\sqrt3R^2} = \frac{\pi}{2\sqrt3} = 0.9069 .
 \end{equation}
-compared with $\pi/4 = 0.785$ for a square lattice. In the box this means at most 722 disks.
+In our box this means at most 721 disks ($0.9069\,L^2/\pi R^2 = 721.7$).
 
 \subsection{Acceptance ratio}
 
-Figure~\ref{fig:4.12} (first panel) shows the acceptance against $\eta$ for $q = 0.25$ to 4 and for the
-choice $q = L/\sqrt N$ of the notes (200 sweeps after 1000). At $\eta = 0.5$ the acceptance is 0.83 for
-$q = 0.25$, 0.49 for $q = 1$ and 0.10 for $q = 4$. With $q = L/\sqrt N$, which is about one diameter at
-high density, it drops to 0.067 at $\eta = 0.5$ and 0.006 at $\eta = 0.7$, because the free space around a
-disk shrinks. A small $q$ is accepted often but moves little, so for each $\eta$ the production runs use
-the $q$ from the scan with acceptance closest to 0.4 (from $q = 4$ at low $\eta$ down to $q = 0.25$ at
-$\eta = 0.72$).
+\textbf{Results.} Figure~\ref{fig:4.12} (top left) shows the acceptance against $\eta$ for several step
+sizes $q$. At $\eta = 0.5$ the acceptance is 0.83 for $q = 0.25$, 0.49 for $q = 1$ and 0.10 for $q = 4$. The
+acceptance drops with $\eta$, because at high density there is less free space around each disk. With the
+step size $q = L/\sqrt N$ from the notes it is only 0.067 at $\eta = 0.5$.
+
+\textbf{Choice of $q$.} As in problem~4.4, a small $q$ is often accepted but moves little, and a large $q$ is
+almost always rejected. For each $\eta$ we use the $q$ that gives an acceptance close to 0.4.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{4.12-hard-disks/figures/hard_disks}
-  \caption{Hard disks, $L = 100$, $R = 2$, seed 1. From left to right: acceptance ratio against $\eta$ for
-    several $q$ (200 sweeps after 1000); $g(r)$ from 1000 configurations taken every 20 sweeps after
-    5000 discarded sweeps, bins $\Delta r = 0.05$; pressure from the contact value against two
-    equations of state; configuration at $\eta = 0.72$ ($N = 573$).}
+  \caption{Hard disks, $L = 100$, $R = 2$, start on a square lattice, seed 1. Top left: acceptance ratio
+    against $\eta$ for several $q$ (200 sweeps after 1000). Top right: $g(r)$ from 1000 configurations taken
+    every 20 sweeps after 5000 discarded sweeps, bins $\Delta r = 0.05$. Bottom left: pressure from the
+    contact value against two equations of state. Bottom right: configuration at $\eta = 0.72$ ($N = 573$)
+    after $2.5\times10^4$ sweeps.}
   \label{fig:4.12}
 \end{figure}
 
 \subsection{Radial distribution function}
 
-$g(r) = \avg{N(r,\Delta r)}/(\rho\,2\pi r\Delta r)$ is averaged over 1000 configurations, one every 20
-sweeps. The code was tested on an ideal gas ($N = 557$ uniform random points, 1000 configurations), which
-gives $g = 0.9988$ with a spread of 0.0054 over the bins, close to the Poisson error 0.0045 of one bin.
+\textbf{Definition.} $g(r)$ is the density of disks at distance $r$ from a given disk, divided by the
+average density $\rho = N/L^2$:
+\begin{equation}
+  g(r) = \frac{\avg{N(r,\Delta r)}}{\rho\,2\pi r\Delta r} ,
+\end{equation}
+with $N(r,\Delta r)$ the number of disks in a ring of radius $r$ and width $\Delta r$ around a disk. For
+randomly placed points $g = 1$ everywhere. We use this to test the code: 1000 configurations of 557 random
+points give $g = 0.9988$ on average, with a spread of 0.0054 between the bins, close to the expected
+statistical error of 0.0045. For the disks we average over 1000 configurations, one every 20 sweeps.
 
-In the dilute gas ($\eta = 0.1$) $g(r)$ is zero below $2R$ and nearly 1 beyond (figure~\ref{fig:4.12},
-second panel). With increasing $\eta$ a contact peak builds up and $g(r)$ starts to oscillate: the
-neighbours form shells. At $\eta = 0.65$ the maxima lie at $r/2R = 1.04$, 2.09, 3.12 and 4.13, one shell per
-diameter. At $\eta = 0.72$ the second peak splits (1.91 and 2.09) and the peaks at 2.93 and 3.96 are
-close to the shells $\sqrt3a$, $\sqrt7a$, $2\sqrt3a = 1.94$, 2.97, 3.89 times $2R$ of a triangular lattice
-with $a = 1.122\cdot2R$. This is the local hexagonal order of the hexatic phase that hard disks enter
-near $\eta \approx 0.70$ \cite{Bernard2011}; the snapshot shows crystalline patches.
+\textbf{Results.} At low density ($\eta = 0.1$) $g(r)$ is zero below $2R$ (no overlaps) and about 1 beyond
+(figure~\ref{fig:4.12}, top right). At higher density $g(r)$ oscillates: the disks form shells of
+neighbours, about one diameter apart. At $\eta = 0.72$ the peaks are those of a triangular lattice, and the
+snapshot (bottom right) shows ordered patches.
 
-\textbf{Equation of state.} For hard disks the virial theorem gives $\beta P/\rho = 1 + 2\eta\,g(2R^+)$.
-The contact value is extrapolated with a quadratic fit over $2R < r < 2R + 0.3$ in bins of 0.01, which
-have an edge exactly at $r = 2R$. A first version used coarse bins and a straight line over $0.8$, and
-underestimated $g(2R^+)$ by up to 10\,\% at high $\eta$, because $g$ falls steeply with curvature there.
+\textbf{Pressure.} The pressure follows from the value of $g$ at contact, $g(2R^+)$:
+\begin{equation}
+  \frac{\beta P}{\rho} = 1 + 2\eta\,g(2R^+) .
+\end{equation}
+The 1 is the ideal-gas pressure; the second term comes from collisions between disks, which only happen at
+contact. We get $g(2R^+)$ by fitting $g(r)$ just above $r = 2R$ and extrapolating to $2R$.
 
 \begin{table}[htbp]
   \centering
   \caption{$\beta P/\rho$ from the contact value (error from 10 blocks of 100 configurations), against
-    the equations of state of Henderson \cite{Henderson1975}, $(1+\eta^2/8)/(1-\eta)^2$, and of Santos
-    et al.\ \cite{Santos1995}, $[1-2\eta+(2\eta_0-1)\eta^2/\eta_0^2]^{-1}$ with $\eta_0 = \eta_{\max}$.}
+    the equations of state of Henderson \cite{Henderson1975} and of Santos et al.\ \cite{Santos1995}.}
   \label{tab:4.12-eos}
   \begin{tabular}{lccccccc}
     \toprule
@@ -76,18 +87,19 @@ underestimated $g(2R^+)$ by up to 10\,\% at high $\eta$, because $g$ falls steep
 \end{table}
 
 \kulbox[5pt]{Up to $\eta = 0.65$ the pressure from $g(2R^+)$ agrees with both literature equations of state
-within 2.5\,\%, about the difference between the two equations themselves. From $\eta \approx 0.70$ on it
-stays below them: the fluid branch ends at the liquid--hexatic transition.}
+within 2.5\,\%. From $\eta \approx 0.70$ on it is lower: the disks start to order.}
 
-At $\eta = 0.70$, $\beta P(2R)^2 = 4\eta Z/\pi = 9.4$, close to the coexistence pressure of about 9.2 found
-by Bernard and Krauth for very large systems \cite{Bernard2011}. The remaining 1--2\,\% differences at
-$\eta = 0.6$--0.65 are larger than the statistical errors (0.4\,\%); they come from the finite system
-($N \approx 500$) and from the accuracy of the analytical equations of state.
+The two literature formulas describe a fluid. Above $\eta \approx 0.70$ hard disks are no longer a simple
+fluid but become partly ordered \cite{Bernard2011}, so the pressure grows more slowly than the formulas
+predict (table~\ref{tab:4.12-eos}).
 
 \subsection{Cell lists}
 
-The box is divided into $25\times25$ cells of side $4 = 2R$, and a move is only checked against the disks
-in the $3\times3$ cells around the new position. With the same seed both versions produce exactly the same
-trajectory, which checks the bookkeeping of the cell list. At $\eta = 0.5$ the time per sweep grows as
-$N^{1.99}$ for the full check and as $N^{0.99}$ with the cell list. The speed-up is 5.8 for $N = 400$
-(close to the system above) and 45 for $N = 3200$.
+\textbf{Idea.} Checking a move against all other disks costs $N$ checks per move, so $N^2$ per sweep. But a
+disk can only overlap disks that are closer than $2R$. We therefore divide the box into $25\times25$ cells of
+side $2R$, and keep a list of the disks in each cell. A move only has to be checked against the disks in the
+$3\times3$ cells around the new position.
+
+\textbf{Results.} Both versions give exactly the same configurations, which checks the code. The time per
+sweep grows as $N^{1.98}$ without and as $N^{1.01}$ with cell lists. The speed-up is 6.4 for $N = 400$ and
+49 for $N = 3200$.

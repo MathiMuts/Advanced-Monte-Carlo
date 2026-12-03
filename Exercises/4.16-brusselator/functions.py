@@ -22,7 +22,13 @@ def set_plot_style():
         "font.family": "sans-serif",
         "mathtext.fontset": "dejavusans",
         "pdf.fonttype": 42,
-        "font.size": 10,
+        "font.size": 9,
+        "axes.titlesize": 9,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "legend.fontsize": 7.5,
+        "figure.titlesize": 9,
         "axes.prop_cycle": plt.cycler(color=KUL_BLUES),
         "figure.dpi": 110,
     })
@@ -99,12 +105,13 @@ def plot_phase_plane(ax, runs, cycle, fixed):
     cols = ["k", KUL_BLUES[0], KUL_BLUES[1], KUL_BLUES[2]]
     for (start, (x1, x2)), col in zip(runs.items(), cols):
         ax.plot(x1, x2, color=col, lw=0.4, alpha=0.8)
-        ax.plot(*start, "o", ms=4, color=col, label=f"start {start}")
-    ax.plot(cycle[0], cycle[1], "--", color="0.5", lw=1.2, label="limit cycle (rate eqs.)")
+        ax.plot(*start, "o", ms=4, color=col, label=f"{start}")
+    ax.plot(cycle[0], cycle[1], "--", color="0.5", lw=1.2, label="rate eqs.")
     ax.plot(*fixed, "k+", ms=8)
     ax.set_xlabel("$X_1$")
     ax.set_ylabel("$X_2$")
-    ax.legend(frameon=False, fontsize=7, loc="upper right")
+    ax.set_ylim(top=1.4 * ax.get_ylim()[1])   # empty band above the cycle for the legend
+    ax.legend(frameon=False, fontsize=7, loc="upper right", ncol=2, columnspacing=0.8, handletextpad=0.3)
 
 
 def plot_time_series(ax, t, x1, x2, fixed):

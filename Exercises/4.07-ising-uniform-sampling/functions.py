@@ -22,7 +22,13 @@ def set_plot_style():
         "font.family": "sans-serif",
         "mathtext.fontset": "dejavusans",
         "pdf.fonttype": 42,
-        "font.size": 10,
+        "font.size": 9,
+        "axes.titlesize": 9,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "legend.fontsize": 7.5,
+        "figure.titlesize": 9,
         "axes.prop_cycle": plt.cycler(color=KUL_BLUES),
         "figure.dpi": 110,
     })
@@ -111,13 +117,14 @@ def exact_energy_per_bond(N, T):
 def plot_uniform_histogram(ax, e_values, prob, N, n_samples):
     """Histogram of e = E/2N^2 from uniform sampling with the Gaussian of variance 1/(2N^2)."""
     de = e_values[1] - e_values[0]
-    ax.bar(e_values, prob / de, width=de, color=KUL_BLUES[0], label=f"uniform sampling, {n_samples:.0e} samples")
+    ax.bar(e_values, prob / de, width=de, color=KUL_BLUES[0], label=f"uniform sampling, {n_samples:,} samples")
     sigma = 1 / (np.sqrt(2) * N)
     x = np.linspace(-4 * sigma, 4 * sigma, 300)
     ax.plot(x, np.exp(-x**2 / (2 * sigma**2)) / np.sqrt(2 * np.pi * sigma**2), "k--", lw=1,
             label=rf"Gaussian, $\sigma = 1/(\sqrt{{2}}N) = {sigma:.4f}$")
     ax.set_xlabel("energy per bond $e = E/2N^2$")
     ax.set_ylabel("probability density")
+    ax.set_ylim(0, 1.4 * ax.get_ylim()[1])   # room for the legend above the peak
     ax.legend(frameon=False, fontsize=7, loc="upper left")
 
 
@@ -129,4 +136,5 @@ def plot_reweighted(ax, e_values, histograms, e_exact):
         ax.axvline(e_exact[T], color=col, ls=":", lw=1)
     ax.set_xlabel("energy per bond $e = E/2N^2$")
     ax.set_ylabel(r"reweighted $P_T(e)$")
-    ax.legend(frameon=False, fontsize=7, title=r"dotted: exact $\langle e\rangle_T$", title_fontsize=7)
+    ax.legend(frameon=False, fontsize=7, loc="upper center",   # empty region between the T = 2 lines
+              title=r"dotted: exact $\langle e\rangle_T$", title_fontsize=7)

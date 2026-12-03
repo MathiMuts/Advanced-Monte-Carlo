@@ -3,49 +3,70 @@
 % Figures:            \includegraphics{4.01-non-uniform-random-numbers/figures/<name>}
 \exercise{1}{Non-uniform random numbers}
 
-A computer only provides uniform random numbers $u \in [0,1)$. This problem turns them into numbers with
-a prescribed density $f(x)$ by inverting the cumulative distribution function (CDF) and by the
-hit-and-miss method \cite{Carlon2025}. All runs use \texttt{numpy.random.default\_rng} with seed~1.
+A computer gives uniform random numbers $u$ between 0 and 1. Often we need random numbers with another
+density $f(x)$. This problem uses the two standard methods to make them: the inverse CDF method and the
+hit-and-miss method \cite{Carlon2025}. All runs use seed~1.
 
 \subsection{Inverse CDF method}
 
-Let $F(x) = \int_{-\infty}^{x} f(y)\,dy$, which is strictly increasing where $f > 0$. For $u$ uniform on
-$[0,1]$ and $y = F^{-1}(u)$, $P(y \le t) = P\big(u \le F(t)\big) = F(t)$, so $y$ has density $F'(t) = f(t)$.
-The three requested densities have CDFs that can be inverted by hand:
+\textbf{Method.} The cumulative distribution function (CDF) is $F(x) = \int_{-\infty}^{x} f(y)\,dy$. It goes
+from 0 to 1. Draw a uniform $u$ and solve $F(y) = u$, so $y = F^{-1}(u)$.
+
+\textbf{Why it works.} Since $F$ is increasing, $y \le t$ is the same as $u \le F(t)$. For a uniform $u$
+the probability of that is just $F(t)$:
+\begin{equation}
+  P(y \le t) = P\big(u \le F(t)\big) = F(t) .
+\end{equation}
+So $y$ has CDF $F$, and its density is $F' = f$.
+
+For the three densities of the problem, $F$ can be inverted by hand:
 \begin{align}
   f(x) &= \tfrac13 \text{ on } [-2,1]: & F(x) &= \tfrac{x+2}{3}, & x &= -2 + 3u, \\
   f(x) &= e^{-x} \text{ on } [0,\infty): & F(x) &= 1 - e^{-x}, & x &= -\ln(1-u), \\
   f(x) &= \tfrac{x+1}{2} \text{ on } [-1,1]: & F(x) &= \tfrac{(x+1)^2}{4}, & x &= 2\sqrt{u} - 1 .
 \end{align}
-We use $\ln(1-u)$ instead of $\ln u$, because $u = 0$ can occur and $1-u$ is never zero. The histograms
-of $10^5$ numbers follow the exact densities within the Poisson error bars $\sqrt k$ of a bin with $k$
-entries (figure~\ref{fig:4.1-inverse}).
+
+\textbf{Result.} Figure~\ref{fig:4.1-inverse} shows histograms of $10^5$ numbers for each density. They are
+scaled to area one, so they can be compared with $f$ directly. They follow $f$ within the error bars.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.88\linewidth]{4.01-non-uniform-random-numbers/figures/a_inverse_cdf}
-  \caption{Inverse CDF method: normalised histograms (50 bins, error bars $\sqrt{k}/(N\Delta x)$) of
-    $N = 10^5$ numbers per density, with the exact density (black). Seed 1. The exponential is cut at $x = 8$.}
+  \includegraphics[width=\linewidth]{4.01-non-uniform-random-numbers/figures/a_inverse_cdf}
+  \caption{Inverse CDF method: histograms (50 bins) of $N = 10^5$ numbers per density, with the exact
+    density (black). Error bars: $\sqrt{k}/(N\Delta x)$ for $k$ counts in a bin of width $\Delta x$. Seed 1.}
   \label{fig:4.1-inverse}
 \end{figure}
 
 \subsection{Hit-and-miss method}
 
-For $f$ on $[a,b]$ bounded by $M$, draw $t \sim U[a,b]$ and $s \sim U[0,M]$ and keep $t$ if $s \le f(t)$.
-The pairs $(t,s)$ are uniform in the box, so the kept ones are uniform under the curve, and the number kept
-near $t$ is proportional to $f(t)$. Only the shape of $f$ matters, so $f$ need not be normalised. The
-kept fraction is the ratio of the areas,
+\textbf{Method.} This method does not need $F^{-1}$. Put the graph of $f$ in a box $[a,b]\times[0,M]$, with
+$M$ at least the maximum of $f$. Throw a random point $(t, s)$ in the box. If it lies below the curve
+($s \le f(t)$), keep $t$; otherwise throw it away (figure~\ref{fig:4.1-points}).
+
+\textbf{Why it works.} The kept points are spread evenly over the area under the curve. Where $f$ is high,
+there is more area, so more points are kept. The kept $t$ values therefore have density $f$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.69\linewidth]{4.01-non-uniform-random-numbers/figures/b_hit_and_miss_points}
+  \caption{Hit-and-miss: 3\,000 random points in the box $[0,1]\times[0,M]$, $M = 0.1582$. Points below
+    $f(x) = -x(1-x)e^{-x^2}\ln(1-x)$ are kept (blue). Seed 1.}
+  \label{fig:4.1-points}
+\end{figure}
+
+\textbf{Kept fraction.} The fraction of kept points is the area under $f$ divided by the area of the box:
 \begin{equation}
-  p_{\text{acc}} = \frac{\int_a^b f(x)\,dx}{M(b-a)} ,
+  p_{\text{kept}} = \frac{\int_a^b f(x)\,dx}{M(b-a)} .
 \end{equation}
-which is $1/2$ for the linear density on $[-1,1]$ with $M = 1$. For $f(x) = -x(1-x)\,e^{-x^2}\ln(1-x)$ on
-$[0,1]$ the maximum on a fine grid, increased by 1\,\% to be safe, gives $M = 0.1582$, and
-\texttt{scipy.integrate.quad} gives $Z = \int_0^1 f = 0.09011$, so $p_{\text{acc}} = Z/M = 0.5697$.
+For $(x+1)/2$ on $[-1,1]$ with $M = 1$ this is $1/2$. For $f(x) = -x(1-x)\,e^{-x^2}\ln(1-x)$ on $[0,1]$
+we take $M = 0.1582$ (just above its maximum), and the area under $f$ is $0.09011$, so $p_{\text{kept}} =
+0.5697$. Table~\ref{tab:4.1-acceptance} shows that the measured fractions agree with this.
+Figure~\ref{fig:4.1-hm} shows that the kept numbers follow $f$.
 
 \begin{table}[htbp]
   \centering
-  \caption{Fraction of kept points in hit-and-miss, from $10^6$ tries each (seed 1), with the binomial
-    error $\sqrt{p(1-p)/N_{\text{tries}}}$.}
+  \caption{Fraction of kept points in hit-and-miss, from $10^6$ tries each (seed 1). Error:
+    $\sqrt{p(1-p)/10^6}$.}
   \label{tab:4.1-acceptance}
   \begin{tabular}{lccc}
     \toprule
@@ -53,53 +74,54 @@ $[0,1]$ the maximum on a fine grid, increased by 1\,\% to be safe, gives $M = 0.
     \midrule
     $(x+1)/2$ on $[-1,1]$                 & $[-1,1]\times[0,1]$      & $0.5007 \pm 0.0005$ & $0.5$ \\
     $-x(1-x)e^{-x^2}\ln(1-x)$ on $[0,1]$  & $[0,1]\times[0,0.1582]$  & $0.5705 \pm 0.0005$ & $0.5697$ \\
-    unit disk (section~\ref{sec:4.1-disk}) & $[-1,1]^2$              & $0.7853 \pm 0.0004$ & $\pi/4 = 0.7854$ \\
+    unit disk (section~\ref{sec:4.1-disk}) & $[-1,1]^2$              & $0.7859 \pm 0.0004$ & $\pi/4 = 0.7854$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-The kept fractions agree with the prediction within 1.6 standard errors (table~\ref{tab:4.1-acceptance}),
-and the histograms follow the normalised densities (figure~\ref{fig:4.1-hm}). Rejected points are
-wasted, so a box that fits $f$ tightly (small $M$) is more efficient; a larger $M$ gives the same
-distribution at a lower acceptance.
+\textbf{Efficiency.} Every rejected point is wasted work. A box that fits tightly around $f$ wastes fewer
+points. $M$ must not be smaller than the maximum of $f$, or the top of the curve is cut off and the
+numbers get the wrong density.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.66\linewidth]{4.01-non-uniform-random-numbers/figures/b_hit_and_miss}
+  \includegraphics[width=\linewidth]{4.01-non-uniform-random-numbers/figures/b_hit_and_miss}
   \caption{Hit-and-miss with $10^6$ tries per density: histograms (50 bins) of the $500\,745$ and $570\,481$
-    kept numbers; the second density is divided by $Z = 0.09011$. Box heights $M = 1$ and $0.1582$, seed 1.}
+    kept numbers, scaled to area one. Box heights $M = 1$ and $0.1582$, seed 1.}
   \label{fig:4.1-hm}
 \end{figure}
 
 \subsection{Uniform points in a disk with hit-and-miss}
 \label{sec:4.1-disk}
 
-Points uniform in $[-1,1]^2$ are kept when $x^2 + y^2 \le 1$; the kept points are uniform in the unit disk
-(figure~\ref{fig:4.1-disk}, top left). The kept fraction $\pi/4$ gives, as a by-product,
-$\pi \approx 4 \times 0.7853 = 3.1410 \pm 0.0016$.
+Throw points uniformly in the square $[-1,1]^2$ and keep those with $x^2 + y^2 \le 1$. The kept points are
+uniform in the unit disk (figure~\ref{fig:4.1-disk}, top left). The kept fraction is the area of the disk
+divided by the area of the square, $\pi/4$. We find $0.7859 \pm 0.0004$, which gives
+$\pi \approx 3.1435 \pm 0.0016$.
 
 \subsection{Uniform points in a disk in polar coordinates}
 
-With the area element $dA = r\,dr\,d\theta$ the uniform density $1/\pi$ becomes
+We now want the same points without rejecting any. In polar coordinates a small piece of the disk has area
+$r\,dr\,d\theta$. A uniform density $1/\pi$ per unit area therefore becomes
 \begin{equation}
-  f(r,\theta)\,dr\,d\theta = \frac{1}{\pi}\, r\,dr\,d\theta
-  = \underbrace{2r\,dr}_{r \in [0,1]} \; \underbrace{\frac{d\theta}{2\pi}}_{\theta \in [0,2\pi)} .
+  \frac{1}{\pi}\, r\,dr\,d\theta = \underbrace{2r\,dr}_{r \in [0,1]} \;\cdot\;
+  \underbrace{\frac{d\theta}{2\pi}}_{\theta \in [0,2\pi)} .
 \end{equation}
-It factorises, so $r$ and $\theta$ are independent: $\theta = 2\pi v$, and $F(r) = r^2$ gives $r = \sqrt u$
-by the inverse CDF method, with no rejection.
+So $\theta$ is uniform, $\theta = 2\pi v$, and $r$ has density $2r$. Its CDF is $F(r) = r^2$, and the inverse
+CDF method gives $r = \sqrt u$.
 
-\kulbox[5pt]{Uniform points in the unit disk without rejection: $\theta = 2\pi v$ and $r = \sqrt{u}$.
-The square root comes from the Jacobian $r$ of the polar coordinates.}
+\kulbox[5pt]{Uniform points in the unit disk without rejection: $\theta = 2\pi v$ and $r = \sqrt{u}$.}
 
-The naive choice $r = u$ gives a flat radial density instead of $2r$: every ring gets the same number of
-points while its area grows with $r$, so the points crowd the centre. The radial histograms in
-figure~\ref{fig:4.1-disk} (bottom) confirm that both correct methods give $2r$ and $r = u$ does not.
+\textbf{Why not $r = u$?} With $r = u$ every ring of width $dr$ gets the same number of points. But outer
+rings are larger than inner rings, so the points crowd near the centre (figure~\ref{fig:4.1-disk}, right).
+The radial histograms in the bottom row confirm this: hit-and-miss and $r = \sqrt u$ follow $2r$, while
+$r = u$ is flat.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.8\linewidth]{4.01-non-uniform-random-numbers/figures/cd_disk_scatter}\\[2pt]
-  \includegraphics[width=0.8\linewidth]{4.01-non-uniform-random-numbers/figures/cd_radial_density}
-  \caption{Points in the unit disk, seed 1. Left: hit-and-miss in $[-1,1]^2$, $10^6$ tries ($785\,254$ kept);
+  \includegraphics[width=\linewidth]{4.01-non-uniform-random-numbers/figures/cd_disk_scatter}\\[4pt]
+  \includegraphics[width=\linewidth]{4.01-non-uniform-random-numbers/figures/cd_radial_density}
+  \caption{Points in the unit disk, seed 1. Left: hit-and-miss in $[-1,1]^2$, $10^6$ tries ($785\,871$ kept);
     middle: polar coordinates with $r = \sqrt{u}$, $N = 10^5$; right: the wrong choice $r = u$, $N = 10^5$.
     Top: the first 5\,000 points. Bottom: histograms (50 bins) of $r$, against $f(r) = 2r$.}
   \label{fig:4.1-disk}

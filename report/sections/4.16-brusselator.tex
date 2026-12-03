@@ -3,35 +3,36 @@
 % Figures:            \includegraphics{4.16-brusselator/figures/<name>}
 \exercise{16}{Brusselator}
 
-The Brusselator consists of $\emptyset \xrightarrow{k_1} Y_1$, $Y_1 \xrightarrow{k_2} Y_2$,
-$2Y_1 + Y_2 \xrightarrow{k_3} 3Y_1$ and $Y_1 \xrightarrow{k_4} \emptyset$, with Gillespie's rates
-$k_1 = 5000$, $k_2 = 50$, $k_3 = 5\times10^{-5}$ and $k_4 = 5$ \cite{Gillespie1977}. The propensities are
-$a_1 = k_1$, $a_2 = k_2X_1$, $a_3 = \frac{k_3}{2}X_1(X_1-1)X_2$ (the number of distinct pairs of $Y_1$ times
-$X_2$, as in Gillespie's paper) and $a_4 = k_4X_1$. A run up to $t = 20$ takes about $2\times10^6$ events
-(0.6\,s with numba), and the state is stored every $10^{-3}$. Seed~1.
+The Brusselator is a model of a chemical reaction that oscillates. It has four reactions,
+\begin{equation}
+  \emptyset \xrightarrow{k_1} Y_1, \qquad Y_1 \xrightarrow{k_2} Y_2, \qquad
+  2Y_1 + Y_2 \xrightarrow{k_3} 3Y_1, \qquad Y_1 \xrightarrow{k_4} \emptyset ,
+\end{equation}
+with Gillespie's values $k_1 = 5000$, $k_2 = 50$, $k_3 = 5\times10^{-5}$ and $k_4 = 5$ \cite{Gillespie1977}.
+In the third reaction $Y_1$ helps to make more $Y_1$ (autocatalysis). Seed~1.
 
-The rate equations,
+\textbf{Gillespie rates.} As in problem~4.15: $a_1 = k_1$, $a_2 = k_2X_1$,
+$a_3 = \frac{k_3}{2}X_1(X_1-1)X_2$ (the number of pairs of $Y_1$ times the number of $Y_2$) and
+$a_4 = k_4X_1$. A run up to $t = 20$ has about $2\times10^6$ reactions.
+
+\textbf{Rate equations.} For large numbers the deterministic equations are
 \begin{equation}
   \dot X_1 = k_1 - k_2X_1 + \tfrac{k_3}{2}X_1^2X_2 - k_4X_1, \qquad
-  \dot X_2 = k_2X_1 - \tfrac{k_3}{2}X_1^2X_2 ,
+  \dot X_2 = k_2X_1 - \tfrac{k_3}{2}X_1^2X_2 .
 \end{equation}
-have one fixed point, $X_1^* = k_1/k_4 = 1000$ and $X_2^* = 2k_2k_4/(k_3k_1) = 2000$. In the variables of the
-standard Brusselator, $\dot x = a-(b+1)x+x^2y$, $\dot y = bx-x^2y$, the parameters are
-$a^2 = k_3k_1^2/2k_4^3 = 5$ and $b = k_2/k_4 = 10$. The fixed point is stable for $b < 1+a^2$ and becomes
-unstable at the Hopf bifurcation $b = 1+a^2$, where a limit cycle appears. Here $b = 10 > 6$: the
-Jacobian at the fixed point has eigenvalues $10 \pm 5i$, with trace $k_4(b-1-a^2) = 20 > 0$, so the fixed point
-is an unstable focus. The numerical solution of the rate equations from any other start ends on a limit
-cycle with period 1.538, $X_1 \in [109, 6719]$ and $X_2 \in [300, 6821]$.
+They have one fixed point, $(X_1^*, X_2^*) = (k_1/k_4,\ 2k_2k_4/(k_3k_1)) = (1000, 2000)$. With these rates the
+fixed point is unstable: a small deviation grows. Instead, the solutions approach a closed curve, a
+\emph{limit cycle}, with period 1.538. Every start ends on the same cycle.
 
 \subsection{Start at $(1000, 2000)$}
 
-This start is the fixed point itself. The rate equations stay there forever, but the stochastic system
-does not: the noise kicks it away, and the deviation grows as $e^{10t}$. $|X_1 - 1000|$ exceeds 500 at
-$t = 0.33$, and the run spirals out onto the limit cycle (figure~\ref{fig:4.16}). The time series shows the
-relaxation oscillation: $X_2$ builds up slowly while $X_1$ stays near 100, until the autocatalytic step
-$2Y_1 + Y_2 \to 3Y_1$ takes off, $X_1$ shoots up to about 6700 and $X_2$ is used up almost at once (the
-diagonal branch of the cycle, along which $X_1 + X_2$ is nearly constant). Then $X_1$ decays and the cycle
-starts again.
+This start is the fixed point itself. In the rate equations the system would stay there forever. In the
+stochastic simulation, random fluctuations push it away, and because the fixed point is unstable the
+deviation grows quickly: after $t \approx 0.3$ the system is on the limit cycle (figure~\ref{fig:4.16}).
+
+The time series shows a slow phase and a fast phase. $X_2$ slowly builds up while $X_1$ stays low. Then
+the autocatalytic reaction takes off: $X_1$ shoots up to about 6700 and uses up $X_2$ almost at once. Then
+$X_1$ decays and the cycle starts again.
 
 \begin{figure}[htbp]
   \centering
@@ -45,22 +46,32 @@ starts again.
 
 \subsection{Other starts and the limit cycle}
 
-From $(1000, 4000)$, $(5000, 5000)$ and $(500, 500)$ the runs move towards the cycle along very different
-paths (figure~\ref{fig:4.16}, left). The period is measured as the time between upward crossings of
-$X_1 = 3000$, counted only after $X_1$ has dropped below 1000, so that noise around the level does not count
-twice, and only after $t = 3$.
+From $(1000, 4000)$, $(5000, 5000)$ and $(500, 500)$ the runs take different paths, but all end on the same
+cycle (figure~\ref{fig:4.16}, left). We measure the period as the time between two successive moments where
+$X_1$ rises through 3000.
 
-\kulbox[5pt]{All four Gillespie runs reach the same limit cycle within one period. The stochastic periods
-(10--11 cycles per run) are $1.519 \pm 0.022$, $1.525 \pm 0.019$, $1.563 \pm 0.021$ and $1.528 \pm 0.019$,
-against 1.538 from the rate equations.}
+\kulbox[5pt]{All four Gillespie runs reach the same limit cycle within one period. Their periods are
+$1.519 \pm 0.022$, $1.525 \pm 0.019$, $1.563 \pm 0.021$ and $1.528 \pm 0.019$, against 1.538 from the rate
+equations.}
 
-The maximum of $X_1$ per cycle is 6620--6770 on
-average, with a spread of about 300 from cycle to cycle. All starts converge to the same closed curve,
-which is then followed with small fluctuations; this is the limit-cycle behaviour of Fig.~15 of
-Gillespie's paper \cite{Gillespie1977}.
+\textbf{Comparison with Gillespie's Fig.~15.} Gillespie ran the same four kinds of starts with the same rates
+\cite[Fig.~15]{Gillespie1977}. Our figure~\ref{fig:4.16} (left) agrees with his in three ways.
+\begin{itemize}
+  \item \textbf{Shape.} The limit cycle is a triangle with three legs, run through clockwise: up the
+        vertical leg at small $X_1$, down the diagonal leg, and back along the horizontal leg at small $X_2$.
+        In both figures it reaches up to about 7000 molecules in $X_1$ and in $X_2$ (rate equations: $X_1$ from
+        109 to 6719, $X_2$ from 300 to 6821).
+  \item \textbf{Approach.} The runs do not spiral in. A start far from the cycle, such as $(5000, 5000)$,
+        first moves along a straight line of slope $-1$ down to the horizontal leg. Gillespie calls these lines
+        ``diagonal grooves''. The reason: at large $X_1$ the reaction $2Y_1 + Y_2 \to 3Y_1$ (rate
+        $\propto X_1^2X_2$) is by far the fastest, and every time it happens one $Y_2$ becomes one $Y_1$. So
+        $X_1 + X_2$ stays almost constant.
+  \item \textbf{Noise on the diagonal leg.} The diagonal leg is not retraced exactly, and the height of the
+        $X_1$ peaks changes from cycle to cycle. In our runs the peak height has a spread of about 4\,\%
+        (for example $6620 \pm 340$ from the fixed point). Gillespie reports variations of the order of
+        12\,\%, estimated from the plots by eye.
+\end{itemize}
 
-This is the difference with the Lotka--Volterra model of problem~4.15. There every orbit is neutrally stable
-(a conserved $V$), so noise accumulates and the amplitude performs a random walk until extinction. A limit
-cycle attracts nearby trajectories: a fluctuation away from it is damped within about one period, so the
-oscillation is robust against noise. With $X_1 \sim 10^3$ the relative fluctuations are a few per cent.
-
+\textbf{Comparison with Lotka--Volterra.} In problem~4.15 the noise slowly changed the size of the orbit,
+until a species died out. Here that does not happen: the limit cycle attracts nearby trajectories, so a
+deviation caused by noise is pulled back. The oscillation is therefore stable, even with noise.

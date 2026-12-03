@@ -4,6 +4,7 @@
 Plotting helpers only. The Metropolis algorithm and the analysis (blocking, equilibration)
 are written out in code.ipynb, so the important code is all in one place.
 """
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +22,13 @@ def set_plot_style():
         "font.family": "sans-serif",
         "mathtext.fontset": "dejavusans",
         "pdf.fonttype": 42,
-        "font.size": 10,
+        "font.size": 9,
+        "axes.titlesize": 9,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "legend.fontsize": 7.5,
+        "figure.titlesize": 9,
         "axes.prop_cycle": plt.cycler(color=KUL_BLUES),
         "figure.dpi": 110,
     })
@@ -39,7 +46,7 @@ def save_figure(fig, name):
 
 def plot_trajectories(runs, title=None):
     """2x2 grid of (x, y) trajectories. runs is a dict {(start label, h): chain of shape (N, 3)}."""
-    fig, axes = plt.subplots(2, 2, figsize=(8, 7), constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(5.6, 4.9), constrained_layout=True)   # printed at 0.84 x text width
     for ax, ((start, h), chain) in zip(axes.flat, runs.items()):
         ax.plot(chain[:, 0], chain[:, 1], lw=0.4, color=KUL_BLUES[1])
         ax.plot(chain[0, 0], chain[0, 1], "o", ms=5, color="k", label="start")
@@ -60,7 +67,8 @@ def plot_histograms(samples, title=None):
     samples is a dict {h: chain of shape (N, 3)}.
     Exact: x, y, z ~ N(0, 1), and r has density sqrt(2/pi) r^2 exp(-r^2/2) (Maxwell).
     """
-    fig, axes = plt.subplots(1, 4, figsize=(12, 3.2), constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(6.7, 4.6), constrained_layout=True)   # text width
+    axes = axes.ravel()   # axes[0..2]: x, y, z; axes[3]: r
     grid_x = np.linspace(-4.5, 4.5, 200)
     grid_r = np.linspace(0, 5, 200)
     exact_x = np.exp(-grid_x**2 / 2) / np.sqrt(2 * np.pi)
@@ -76,8 +84,9 @@ def plot_histograms(samples, title=None):
     axes[3].plot(grid_r, exact_r, "k--", lw=1, label=r"$\sqrt{2/\pi}\,r^2 e^{-r^2/2}$")
     axes[3].set_xlabel("$r$")
     axes[0].set_ylabel("probability density")
+    axes[2].set_ylabel("probability density")
     for ax in axes:
-        ax.legend(frameon=False, fontsize=7)
+        ax.legend(frameon=False, fontsize=7.5)
     if title is not None:
         fig.suptitle(title, fontsize=9)
     return fig
@@ -86,7 +95,7 @@ def plot_histograms(samples, title=None):
 def plot_blocking(block_sizes, errors, naive, title=None):
     """Error of the mean vs block size B (log-log). errors / naive are dicts {h: values / value}.
     The naive error (B = 1, treats the points as independent) is drawn as a dashed line."""
-    fig, ax = plt.subplots(figsize=(6, 3.8), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(4.6, 3.1), constrained_layout=True)   # printed at 0.7 x text width
     for i, h in enumerate(errors):
         ax.plot(block_sizes, errors[h], "o-", ms=4, color=KUL_BLUES[2 * i], label=f"$h = {h}$, blocked")
         ax.axhline(naive[h], color=KUL_BLUES[2 * i], ls="--", lw=1, label=rf"$h = {h}$, naive $s_f/\sqrt{{N}}$")
@@ -94,16 +103,16 @@ def plot_blocking(block_sizes, errors, naive, title=None):
     ax.set_yscale("log")
     ax.set_xlabel("block size $B$ (Metropolis steps)")
     ax.set_ylabel(r"standard error of $\mathcal{I}_\mathrm{MC}$")
-    ax.legend(frameon=False, fontsize=8)
+    ax.legend(frameon=False, fontsize=7.5)
     if title is not None:
-        ax.set_title(title, fontsize=9)
+        ax.set_title(textwrap.fill(title, 60, break_long_words=False), fontsize=8)
     return fig
 
 
 def plot_equilibration(r2_mean, r2_single, n_eq, r2_eq=3.0, title=None):
     """r^2 vs Metropolis step, one panel per h: a single chain and the average over many chains.
     r2_mean, r2_single and n_eq are dicts {h: ...}; r2_eq is the equilibrium value <r^2> = 3."""
-    fig, axes = plt.subplots(1, len(r2_mean), figsize=(10, 3.8), constrained_layout=True)
+    fig, axes = plt.subplots(1, len(r2_mean), figsize=(6.7, 2.9), constrained_layout=True)   # text width
     for ax, h in zip(axes, r2_mean):
         t = np.arange(1, len(r2_mean[h]) + 1)
         ax.plot(t, r2_single[h], lw=0.5, color=KUL_BLUES[0], label="one chain")
@@ -115,7 +124,7 @@ def plot_equilibration(r2_mean, r2_single, n_eq, r2_eq=3.0, title=None):
         ax.set_xlabel("Metropolis step $t$")
         ax.set_ylabel("$r^2(t)$")
         ax.set_title(f"$h = {h}$", fontsize=9)
-        ax.legend(frameon=False, fontsize=8)
+        ax.legend(frameon=False, fontsize=7)
     if title is not None:
         fig.suptitle(title, fontsize=9)
     return fig
@@ -123,7 +132,7 @@ def plot_equilibration(r2_mean, r2_single, n_eq, r2_eq=3.0, title=None):
 
 def plot_h_scan(h, acceptance, tau, title=None):
     """Acceptance rate and integrated autocorrelation time of f = (x+y+z)^2 vs step size h."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.6), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.7), constrained_layout=True)   # text width
     ax1.plot(h, acceptance, "o-", ms=4, color=KUL_BLUES[1])
     ax1.set_xscale("log")
     ax1.set_xlabel("step size $h$")
